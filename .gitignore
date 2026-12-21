@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.pytest_cache/
+.ruff_cache/
+
+# Build output
+build/
+dist/
+*.spec.bak
+
+# Runtime
+logs/
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Maintenance notes, logs and worktrees (see .claude/skills/maintenance)
+.maintenance/
+
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+python-coverage-comment-action.txt
