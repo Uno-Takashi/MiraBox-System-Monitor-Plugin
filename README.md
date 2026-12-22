@@ -33,7 +33,8 @@ NVIDIA, Microsoft or Apple.
   SATA, read without administrator rights).
 - **Network**: download and upload of one adapter or all physical adapters together, in Mb/s or MB/s. On Windows
   "all adapters" are the ones Windows marks as hardware, so virtual switches (WSL, Hyper-V) and VPN adapters are
-  left out; elsewhere a name filter decides, which cannot recognise every VPN adapter.
+  left out (expected for VPN adapters; not tried with one); elsewhere a name filter decides, which cannot recognise
+  every VPN adapter. The Adapter menu lists every adapter that is up, so a VPN adapter can also be followed alone.
 - **Fans and the CPU temperature**: on macOS from the SMC; on Windows they need a kernel driver, so the plugin
   reads them from [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) when you run
   it yourself and turn the option on (see [below](#fans-and-the-cpu-temperature-on-windows)).

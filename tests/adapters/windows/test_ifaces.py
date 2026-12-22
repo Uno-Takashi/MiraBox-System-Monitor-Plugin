@@ -140,12 +140,33 @@ def test_all_adapters_follow_windows_hardware_flag_and_fall_back_to_the_name_fil
     names = ["イーサネット", "office", "Ethernet 2", "vEthernet (Default Switch)", "Unknown NIC"]
     stats = {n: snicstats(True, 2, 1000, 1500, "") for n in names}
     counters = {n: snetio(0, 0, 0, 0, 0, 0, 0, 0) for n in names}
+    counters = {n: snetio(1000, 1000 * (i + 1), 0, 0, 0, 0, 0, 0) for i, n in enumerate(names)}
+    later = {n: snetio(2000, 1000 * (i + 1) * 2, 0, 0, 0, 0, 0, 0) for i, n in enumerate(names)}
     interfaces = Interfaces(lambda: FakeIphlpapi(ROWS), Clock())
-    network = PsutilNetwork(FakePsutil(stats, counters), lambda: 0.0, hardware=interfaces.hardware)
-    assert [a.id for a in network.adapters()] == ["Unknown NIC", "イーサネット"]
-    assert [a.id for a in PsutilNetwork(FakePsutil(stats, counters), lambda: 0.0).adapters()] == [
-        "Ethernet 2",
-        "office",
-        "Unknown NIC",
-        "イーサネット",
-    ]  # the name filter alone counts the VPN adapters too
+
+    def sum_of(hardware):
+        ps, now = FakePsutil(stats, counters), [0.0]
+        network = PsutilNetwork(ps, lambda: now[0], hardware=hardware)
+        network.read("")
+        ps.counters, now[0] = later, 1.0
+        return network.read("").down_rate, network
+
+    down, network = sum_of(interfaces.hardware)
+    assert down == 1000 * (1 + 5)  # イーサネット and Unknown NIC (no flag: the name filter keeps it)
+    assert {a.id for a in network.adapters()} == set(names)  # the menu still offers every adapter
+    down, _ = sum_of(None)
+    assert down == 1000 * (1 + 2 + 3 + 5)  # the name filter alone counts "office" and "Ethernet 2" too
+
+
+def test_an_alias_not_in_the_table_reads_it_again_at_most_once_a_second():
+    """A tunnel started a moment ago is not in the cached table: read it again at once, not after 10 s."""
+    lib, clock = FakeIphlpapi(ROWS), Clock()
+    interfaces = Interfaces(lambda: lib, clock)
+    assert interfaces.hardware("Wi-Fi") is True and lib.calls == 1
+    assert interfaces.hardware("new tunnel") is None and lib.calls == 1  # just read: not again within a second
+    clock.now = Interfaces.miss_seconds
+    assert interfaces.hardware("new tunnel") is None and lib.calls == 2  # a miss after a second: read again
+    assert interfaces.hardware("Wi-Fi") is True and lib.calls == 2  # a hit does not
+    clock.now += Interfaces.miss_seconds / 2
+    interfaces.hardware("new tunnel")
+    assert lib.calls == 2

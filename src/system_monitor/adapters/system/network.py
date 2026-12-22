@@ -1,7 +1,8 @@
 """Network rates through psutil's per-adapter counters.
 
 "All adapters" means the physical ones that are up: loopback, virtual switches (Hyper-V, WSL, Docker, VMware,
-VirtualBox) and tunnels are left out, so traffic between Windows and WSL is not counted twice. Adapter names are
+VirtualBox) and tunnels are left out, so traffic between Windows and WSL is not counted twice. The menu still lists
+every adapter that is up, so a virtual one (a VPN adapter) can be chosen on its own. Adapter names are
 psutil's (on Windows the connection name, localised: "イーサネット"); they are shown in the property inspector, and
 on the device only when they are plain ASCII.
 """
@@ -55,10 +56,11 @@ class PsutilNetwork:
         return flag if flag is not None else not is_virtual_adapter(name)
 
     def _up(self) -> dict[str, Any]:
-        stats = self._ps.net_if_stats()
-        return {name: s for name, s in stats.items() if s.isup and self._physical(name)}
+        return {name: s for name, s in self._ps.net_if_stats().items() if s.isup}
 
     def adapters(self) -> list[AdapterInfo]:
+        """Every adapter that is up, virtual ones included (a VPN adapter can be chosen on its own); only the "All
+        adapters" sum leaves the virtual ones out."""
         return [AdapterInfo(name, name) for name in sorted(self._up(), key=str.lower)]
 
     def read(self, adapter_id: str) -> NetworkSample:
@@ -66,7 +68,7 @@ class PsutilNetwork:
         counters = self._ps.net_io_counters(pernic=True)
         now = self._clock()
         if adapter_id == ALL:
-            names = [n for n in up if n in counters]
+            names = [n for n in up if n in counters and self._physical(n)]
             adapter = AdapterInfo(ALL, "All adapters")
             link = sum(float(up[n].speed) for n in names if up[n].speed) or None
         else:

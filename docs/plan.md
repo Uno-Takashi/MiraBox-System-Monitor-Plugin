@@ -67,7 +67,9 @@ Refresh interval as a setting (0.5 / 1 / 2 / 5 s), 1 s by default.
   ids (LUIDs change at every start of Windows).
 - **CPU usage** (time-based) is computed from `psutil.cpu_times` kept in the gateway (psutil's own `cpu_percent`
   keeps its state per thread, and every reading runs on a new thread).
-- **"All adapters"** on Windows are the adapters `GetIfTable2` marks as hardware; the name filter is the fallback.
+- **"All adapters"** on Windows are the adapters `GetIfTable2` marks as hardware (the table read again at once, at
+  most every second, for a name it does not have yet); the name filter is the fallback. The Adapter menu lists every
+  adapter that is up, virtual ones included.
 - **Command line**: `status --interval` takes 0.1 to 10 s. Each source is read again after the interval plus the rest
   of both passes; above 15 s in all, usage and rates restart (N/A), and below 0.1 s they are noise.
 

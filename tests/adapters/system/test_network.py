@@ -144,9 +144,16 @@ def make(stats=None, counters=None) -> tuple[PsutilNetwork, FakePsutil, Clock]:
     return PsutilNetwork(ps, clock), ps, clock
 
 
-def test_adapters_are_the_physical_ones_that_are_up_by_name():
+def test_the_menu_lists_every_adapter_that_is_up_by_name():
+    """Virtual adapters can be chosen on their own (a VPN adapter); only "All adapters" leaves them out."""
     network, _, _ = make()
-    assert network.adapters() == [AdapterInfo("Wi-Fi", "Wi-Fi"), AdapterInfo("イーサネット", "イーサネット")]
+    assert [a.id for a in network.adapters()] == [
+        "Loopback Pseudo-Interface 1",
+        "vEthernet (Default Switch)",
+        "vEthernet (WSL (Hyper-V firewall))",
+        "Wi-Fi",
+        "イーサネット",
+    ]
 
 
 def test_all_adapters_sum_the_physical_ones():
@@ -200,11 +207,11 @@ def test_one_adapter_and_all_adapters_have_their_own_rates():
     assert network.read("").down_rate == 10 * MB
 
 
-def test_an_adapter_that_is_down_or_virtual_can_still_be_followed_without_a_link_speed():
+def test_an_adapter_that_is_down_can_still_be_followed_without_a_link_speed_and_a_virtual_one_with_it():
     network, ps, clock = make()
     assert network.read("イーサネット 2").link_mbps is None
     wsl = "vEthernet (WSL (Hyper-V firewall))"
-    assert network.read(wsl) == NetworkSample(AdapterInfo(wsl, wsl), None, None, None)
+    assert network.read(wsl) == NetworkSample(AdapterInfo(wsl, wsl), None, None, 10000.0)
 
 
 def test_an_adapter_with_a_zero_link_speed():

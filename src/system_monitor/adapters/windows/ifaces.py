@@ -76,9 +76,12 @@ def load_iphlpapi() -> Any:  # pragma: no cover - Windows only (tests/adapters/w
 
 class Interfaces:
     """`hardware(alias)`: True for a hardware adapter, False for a virtual one, None when Windows does not say.
-    The table is read again at most every `cache_seconds`. Never raises."""
+    The table is read again every `cache_seconds`, and at once (at most every `miss_seconds`) for an alias it does not
+    have yet: a tunnel started a moment ago must not fall back to the name filter until the cache expires. Never
+    raises."""
 
     cache_seconds = 10.0
+    miss_seconds = 1.0
     max_rows = 4096  # a garbled count must not walk off the table
 
     def __init__(self, loader: Callable[[], Any] = load_iphlpapi, clock: Callable[[], float] = time.monotonic):
@@ -113,6 +116,8 @@ class Interfaces:
     def hardware(self, alias: str) -> bool | None:
         with self._lock:
             now = self._clock()
-            if self._cache is None or now - self._cache[0] >= self.cache_seconds:
+            age = None if self._cache is None else now - self._cache[0]
+            missing = self._cache is not None and alias not in self._cache[1]
+            if age is None or age >= self.cache_seconds or (missing and age >= self.miss_seconds):
                 self._cache = (now, self._table())
             return self._cache[1].get(alias)
