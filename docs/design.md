@@ -1,7 +1,8 @@
 # Design decisions
 
-Round 1 candidates, 2026-12-22. **Nothing is chosen yet**: the user picks an icon family, the colour treatment,
-the control-bar layout, the key layout and the colour themes. Each sheet's letters are mapped to files in its
+Round 1 candidates, 2026-12-22, and the user's choices (made on 2026-12-22): icon family **filled**, monochrome;
+control-bar layout **B "value and history"**; key face **B "value and history"**; themes **mono** (default),
+**status** and **accent**, selectable per action. Each sheet's letters are mapped to files in its
 `labels.json`; the PNGs were rendered from `sheet.svg` with headless Chrome (the skill's optional resvg renderer
 is not installed), and `sheet.html` opens in any browser.
 
@@ -29,8 +30,10 @@ row is one icon, each column one family:
 | outline | 8 px strokes, square caps, sharp corners; technical |
 | rounded | 9 px round strokes, soft corners; closest to Stream Dock's built-in icons |
 
-Chosen: **pending**. Keys show live values (see "Key face" below), so these pictures appear in the actions list,
-as the plugin and category icons, and on a key before its first reading.
+Chosen: **filled** (column with A, F, K, P, U, Z, AE) for every action icon, the plugin icon and the category
+icon, **monochrome** (white on transparent). Keys show live values (see "Key face" below), so these pictures appear
+in the actions list, as the plugin and category icons, and on a key or knob before its first reading. The chosen
+SVGs are in `design/final/` under the names of the images they become.
 
 Round 1 (colour): `docs/design/colour-round-1/sheet.png`, on a provisional pick of the **rounded** family (the
 treatments work the same on any family; they recolour the parts marked `class="accent"`: the CPU core, the GPU
@@ -47,7 +50,7 @@ Columns in every row: duotone (white with the accent part coloured), flat (accen
 (lines painted from the first colour to the second), mono (white on black), neon (glowing accent, second colour on
 the accent part), off (dim grey), pastel (pale tile, dark lines).
 
-Chosen: **pending**.
+Chosen: **none**: the icons stay monochrome (white), like the sibling plugins' action icons.
 
 ## Control bar
 
@@ -78,8 +81,9 @@ status and accent, so the letters mean the same in all four sheets:
 | status | mono, plus amber for high and red for critical (value, bar or graph, badge) |
 | accent | cyan bars, rings and graphs, plus amber and red for warnings |
 
-Chosen layout: **pending**. Default theme: **mono** (the skill's rule). Colour themes offered through the `theme`
-setting: **pending** (status, accent, both or none).
+Chosen layout: **B "value and history"** (knob press switches to a "value" view drawn like layout A, value and
+bar). Default theme: **mono** (the skill's rule). Colour themes offered through the `theme` setting: **status** and
+**accent**.
 
 | State | mono | status | accent |
 |---|---|---|---|
@@ -95,7 +99,7 @@ Keys draw the live value too. Mockups at 144x144 with the same states, themes an
 `docs/design/key-round-1-b/sheet.png` (B "value and history": label, value, one line, history graph). On an
 alert the line under the value becomes a badge.
 
-Chosen: **pending**.
+Chosen: **B "value and history"** (the `view` setting switches a key to A, "value and bar").
 
 ## Regenerating
 

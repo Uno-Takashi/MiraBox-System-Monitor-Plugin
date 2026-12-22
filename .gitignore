@@ -30,3 +30,6 @@ Thumbs.db
 coverage.xml
 htmlcov/
 python-coverage-comment-action.txt
+
+# Credentials the user creates next to the executable (never committed)
+credentials.env

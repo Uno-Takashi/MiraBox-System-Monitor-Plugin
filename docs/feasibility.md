@@ -1,7 +1,7 @@
 # Feasibility
 
-Checked on 2026-12-22 for the System Monitor plugin (MiraBox Stream Dock, N4 Pro knobs and keys). Verdict
-proposed: **Go with limits** (not yet approved by the user; see "Decisions for the user" at the end).
+Checked on 2026-12-22 for the System Monitor plugin (MiraBox Stream Dock, N4 Pro knobs and keys). Verdict:
+**Go with limits** (approved by the user on 2026-12-22; the decisions are at the end).
 
 ## Summary
 
@@ -137,20 +137,24 @@ All read-only, unelevated, run from WSL through the Windows host (`powershell.ex
   control is visible.
 - Fail soft: a missing source or sensor shows N/A, a stopped source keeps the last value dimmed with "OFFLINE".
 
-## Decisions for the user
+## Decisions (made by the user on 2026-12-22)
 
-1. **Go / Go with limits / Stop.** Proposed: go with limits (board fans and CPU temperature need an elevated
-   monitoring app; macOS untested).
-2. **Fans and CPU temperature on Windows:** (a) leave out; (b) read LibreHardwareMonitor's local web server when
-   the user runs it (recommended, opt-in); (c) also HWiNFO; (d) a bundled admin helper (not recommended).
-3. **CPU usage definition on Windows:** Task Manager's "% Processor Utility" (matches Task Manager, scaled by clock)
-   or time-based usage (psutil, the same as on macOS). Proposed: Task Manager style by default on Windows, a
-   setting for the other.
-4. **macOS in the first version:** build it in CI with the metrics above and leave the test procedure, or Windows
-   only first.
-5. **GPU vendors:** NVIDIA through NVML (verified) plus the vendor-neutral path for AMD and Intel, or add AMD ADLX /
-   Intel IGCL later when someone can test them.
-6. The plan's action set and gestures, and the designs: see [plan.md](plan.md) and [design.md](design.md).
+1. **Go with limits.**
+2. **Fans and CPU / board temperatures on Windows: opt-in, read only, from LibreHardwareMonitor's local web
+   server** (`GET http://127.0.0.1:<port>/data.json`, port 8085 by default) when the user runs LibreHardwareMonitor
+   and turns the option on in the action's settings; otherwise these metrics show "N/A / NO ACCESS". The plugin
+   never installs, starts or configures LibreHardwareMonitor, never sends it anything but that GET, and never
+   touches the ASUS WMI class `ASUSManagement`. The README explains how to run LibreHardwareMonitor safely (bind
+   to 127.0.0.1, a password, version 0.9.5 or later with PawnIO, the anti-cheat note). HWiNFO and an own admin
+   helper were considered and are not used.
+3. **CPU usage on Windows: Task Manager style** (`% Processor Utility`) by default, with a setting for plain
+   time-based usage (psutil), which is the only kind on macOS and Linux.
+4. **macOS in the first version.** The macOS sources above are implemented and unit-tested with fakes, marked
+   untested on a Mac; CI builds the macOS binary; [testing-macos.md](testing-macos.md) is the procedure for later.
+5. **Six actions** (cpu, gpu, memory, disk, network, sensors), each on keys and knobs, with the gestures,
+   settings and polling of [plan.md](plan.md). GPU: NVML for NVIDIA, the vendor-neutral Windows counters and
+   D3DKMT as the fallback.
+6. **Design:** see [design.md](design.md).
 
 ## Open questions
 

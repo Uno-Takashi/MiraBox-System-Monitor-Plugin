@@ -1,7 +1,7 @@
 # Integration plan: System Monitor
 
-**Draft, not yet confirmed by the user** (written 2026-12-22). The open choices are listed at the end; the
-feasibility check behind it is [feasibility.md](feasibility.md), the design candidates are in [design.md](design.md).
+Confirmed by the user on 2026-12-22 (the choices are at the end). The feasibility check behind it is
+[feasibility.md](feasibility.md), the designs are in [design.md](design.md).
 
 ## Goal
 
@@ -101,14 +101,14 @@ settings, the manifest or the code.
 - Disk letters are mapped to physical disks through the PDH instance names ("0 D: E:"), so the disk action can
   show a volume's free space and its drive's activity and temperature together.
 
-## Open choices for the user
+## Choices made by the user (2026-12-22)
 
-1. Confirm or change the six actions and their metric lists (or one generic "Metric" action instead).
-2. Fans and CPU temperature on Windows: leave out, or read LibreHardwareMonitor (feasibility decision 2).
-3. CPU usage definition on Windows (feasibility decision 3).
-4. macOS in the first version (feasibility decision 4).
-5. Knob turn: stop at the ends (skill default) or wrap around.
-6. Knob press: switch between two views (value and history), or something else (for example show the peak since
-   the last press).
-7. Default refresh interval (1 s proposed) and warning levels.
-8. Icons, colours, control-bar and key layouts and themes ([design.md](design.md)).
+1. Six actions (cpu, gpu, memory, disk, network, sensors), each on keys and knobs, with the metric lists above.
+2. Fans and CPU / board temperatures on Windows: opt-in, read only, from LibreHardwareMonitor's local web server;
+   otherwise "N/A / NO ACCESS".
+3. CPU usage on Windows: Task Manager style by default, a setting for time-based usage.
+4. macOS in the first version (built and smoke-tested by CI, test procedure for later).
+5. Knob turn steps through the metrics and **stops at the ends**; a key press steps to the next metric and wraps.
+6. Knob press toggles the view between **history** (value and graph, the default) and **value** (value and bar).
+7. Refresh 0.5 / 1 / 2 / 5 s, 1 s by default; warning levels per metric with the defaults above.
+8. Designs: [design.md](design.md).
