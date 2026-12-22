@@ -18,8 +18,19 @@ _TYPES = {"fan": FAN, "temperature": TEMPERATURE}
 _TYPE_NODES = {"fans": FAN, "temperatures": TEMPERATURE}
 _NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
 
-# The sensor that stands for the CPU temperature, best first (Intel, AMD, others).
-_CPU_NAMES = ("cpu package", "core (tctl/tdie)", "tctl/tdie", "core (tctl)", "tctl", "package", "core max")
+# The sensor that stands for the CPU temperature, best first (Intel, AMD, others). AMD CPUs whose Tctl carries an
+# offset (Zen and Zen+ X models, Threadripper: up to 27 °C) get a separate "Core (Tdie)", the real temperature.
+_CPU_NAMES = (
+    "cpu package",
+    "core (tctl/tdie)",
+    "tctl/tdie",
+    "core (tdie)",
+    "tdie",
+    "core (tctl)",
+    "tctl",
+    "package",
+    "core max",
+)
 _GPU_NAMES = ("gpu core", "gpu hot spot", "gpu")
 
 
@@ -32,7 +43,10 @@ def _number(value: Any) -> float | None:
     if isinstance(value, str):
         m = _NUMBER.search(value)
         if m:
-            return _number(float(m.group(0).replace(",", ".")))
+            number = float(m.group(0).replace(",", "."))
+            if "°F" in value:  # a formatted value of a LibreHardwareMonitor set to Fahrenheit (old versions)
+                number = (number - 32) * 5 / 9
+            return _number(number)
     return None
 
 

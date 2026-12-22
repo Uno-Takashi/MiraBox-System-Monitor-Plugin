@@ -8,6 +8,7 @@ sensors its source reports (`sensor_metric`).
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from . import values as v
@@ -224,9 +225,10 @@ def _gpu(m: Metric, s: GpuSample, o: Options) -> Reading:
 def _memory(m: Metric, s: MemorySample, o: Options) -> Reading:
     pct = v.clamp_percent(s.percent)
     if m.id == "memory.used":
-        used, _ = v.size(s.used)
+        used, used_unit = v.size(s.used)
         total, unit = v.size(s.total)
-        return Reading(pct, *v.percent(pct), sub=f"{used} of {total} {unit}", level=pct, alert=pct)
+        amount = used if used_unit == unit else f"{used} {used_unit}"  # "900 MB of 16.0 GB", not "900 of 16.0 GB"
+        return Reading(pct, *v.percent(pct), sub=f"{amount} of {total} {unit}", level=pct, alert=pct)
     if m.id == "memory.used_bytes":
         sub = f"{_pair(v.percent(pct))} of {v.size_text(s.total)}"
         return Reading(float(s.used), *v.size(s.used), sub=sub, level=pct, alert=pct)
@@ -326,9 +328,11 @@ def parse_levels(raw: object, default: tuple[float, float] | None) -> tuple[floa
         if not text:
             return fallback
         try:
-            return float(text)
+            value = float(text)
         except ValueError:
             return fallback
+        # "nan" compares false with everything: as high it turned the warnings off, as critical it made it the high
+        return value if math.isfinite(value) else fallback
 
     high = number("high", default[0] if default else None)
     critical = number("critical", default[1] if default else None)

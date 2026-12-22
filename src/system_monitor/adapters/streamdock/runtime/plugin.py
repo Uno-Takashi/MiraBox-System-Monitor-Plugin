@@ -47,11 +47,19 @@ class Plugin:
             f"ws://127.0.0.1:{port}",
             on_open=lambda ws: self._on_open(ws, register_event),
             on_message=lambda ws, message: self.handle(json.loads(message)),
-            on_error=lambda ws, error: Logger.error(f"WebSocket error: {error}"),
+            on_error=lambda ws, error: self._on_error(error),
             on_close=lambda ws, status_code, message: self.stopped.set(),
         )
         if connect:
             threading.Thread(target=self._run, daemon=True).start()
+
+    @staticmethod
+    def _on_error(error: object) -> None:
+        # websocket-client reports Stream Dock's normal close (code 1000) here too: that is not an error
+        if getattr(error, "status_code", None) == 1000:
+            Logger.info(f"WebSocket closed: {error}")
+        else:
+            Logger.error(f"WebSocket error: {error}")
 
     def _run(self) -> None:
         try:

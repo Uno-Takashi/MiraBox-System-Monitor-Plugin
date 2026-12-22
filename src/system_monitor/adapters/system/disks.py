@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import os
 import re
+import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -141,13 +142,19 @@ class PsutilDisks:
         )
 
 
-_LINUX_PARTITION = re.compile(r"^(nvme\d+n\d+|mmcblk\d+)p\d+$|^([a-z]+)\d+$")
+# Partitions: NVMe, SD/eMMC, partitioned software RAID, network and loop devices put "p" before the partition
+# number; SCSI/SATA, IDE, virtio and Xen disks append it to the disk's letters. Anything else (md0, mmcblk0, dm-0:
+# whole devices) is its own name.
+_LINUX_PARTITION = re.compile(r"^(nvme\d+n\d+|mmcblk\d+|md\d+|nbd\d+|loop\d+)p\d+$|^((?:s|h|v|xv)d[a-z]+)\d+$")
 _MAC_DISK = re.compile(r"^(disk\d+)")
+# psutil's per-disk list on Linux also has RAM disks, loop, optical, network, software RAID and device-mapper
+# devices: none is a drive of its own (the last ones are stacked on the real drives, whose counters have it all).
+_NOT_A_DRIVE = re.compile(r"^(?:ram|zram|loop|sr|fd|nbd|md|dm-)\d+$")
 
 
 def disk_key(device: str) -> str:
     """psutil's per-disk counter name for a partition device: /dev/nvme0n1p2 -> nvme0n1, /dev/sda1 -> sda,
-    /dev/disk3s1s1 -> disk3."""
+    /dev/disk3s1s1 -> disk3, /dev/md0 -> md0."""
     name = device.rsplit("/", 1)[-1]
     m = _LINUX_PARTITION.match(name)
     if m:
@@ -156,41 +163,80 @@ def disk_key(device: str) -> str:
     return m.group(1) if m else name
 
 
+def _drives(counters: dict[str, Any]) -> list[Any]:
+    """The counters of the physical drives: not the partitions Linux lists next to their disk (counted twice
+    otherwise), nor the devices of `_NOT_A_DRIVE`."""
+    return [
+        c
+        for name, c in counters.items()
+        if not _NOT_A_DRIVE.match(name) and (disk_key(name) == name or disk_key(name) not in counters)
+    ]
+
+
 class PsutilDriveStats:
     """Drive activity and rates from psutil.disk_io_counters (Linux, macOS).
 
     Linux reports busy time, so activity is exact. macOS reports read and write time; their sum over the interval
-    is used, capped at 100 % (an approximation). When the drive under a volume cannot be matched (APFS volumes
-    live on a synthesised disk), the counters of all disks together are used.
+    is used, capped at 100 % (an approximation). The drive is matched by the partition's name, then by the device
+    a symbolic link names (LVM and LUKS volumes: /dev/mapper/x -> /dev/dm-0). When it cannot be matched (APFS
+    volumes live on a synthesised disk), the counters of all physical drives together are used.
+
+    Several volumes can live on one drive (or on the "all drives" fallback), each read by its own sampler: a reading
+    is shared for `min_interval` seconds, so a second volume read right after the first does not get a rate over a
+    few microseconds (0, or a spike).
     """
 
-    def __init__(self, ps: Any = None, clock: Callable[[], float] = time.monotonic):
+    min_interval = 0.5
+
+    def __init__(
+        self,
+        ps: Any = None,
+        clock: Callable[[], float] = time.monotonic,
+        resolve: Callable[[str], str] = os.path.realpath,
+    ):
         if ps is None:
             import psutil as ps
         self._ps = ps
         self._clock = clock
+        self._resolve = resolve
         self._rates = RateMeter()
+        self._lock = threading.Lock()  # the disk samplers read from several threads
+        self._last: dict[str, tuple[float, DriveReading]] = {}
+
+    def _names(self, device: str) -> Iterator[str]:
+        yield device.rsplit("/", 1)[-1]
+        try:  # only when the partition's own name did not match
+            yield self._resolve(device).rsplit("/", 1)[-1]
+        except (OSError, ValueError):  # not a path on this system
+            pass
+
+    def _match(self, counters: dict[str, Any], device: str) -> tuple[str, list[Any]]:
+        for name in self._names(device):
+            for key in (disk_key(name), name):
+                if key in counters:
+                    return key, [counters[key]]
+        return "*", _drives(counters)
 
     def stats(self, volume: VolumeInfo, device: str) -> DriveReading:
         try:
             counters = self._ps.disk_io_counters(perdisk=True) or {}
         except Exception:  # no counters (some containers)
             return DriveReading()
-        key = disk_key(device)
-        if key in counters:
-            c = counters[key]
-            values = [c]
-        else:
-            key, values = "*", list(counters.values())
+        key, values = self._match(counters, device)
         if not values:
             return DriveReading()
-        now = self._clock()
-        read = self._rates.rate(f"{key}:r", sum(v.read_bytes for v in values), now)
-        write = self._rates.rate(f"{key}:w", sum(v.write_bytes for v in values), now)
-        busy_ms = sum(_busy_ms(v) for v in values)
-        busy = self._rates.rate(f"{key}:busy", busy_ms, now)
-        activity = None if busy is None else max(0.0, min(100.0, busy / 10.0 / max(1, len(values))))
-        return DriveReading(activity=activity, read_rate=read, write_rate=write)
+        with self._lock:
+            now = self._clock()
+            last = self._last.get(key)
+            if last is not None and 0 <= now - last[0] < self.min_interval:
+                return last[1]
+            read = self._rates.rate(f"{key}:r", sum(v.read_bytes for v in values), now)
+            write = self._rates.rate(f"{key}:w", sum(v.write_bytes for v in values), now)
+            busy = self._rates.rate(f"{key}:busy", sum(_busy_ms(v) for v in values), now)
+            activity = None if busy is None else max(0.0, min(100.0, busy / 10.0 / len(values)))
+            reading = DriveReading(activity=activity, read_rate=read, write_rate=write)
+            self._last[key] = (now, reading)
+            return reading
 
 
 def _busy_ms(counter: Any) -> float:

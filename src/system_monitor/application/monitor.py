@@ -166,14 +166,18 @@ class Sampler:
             finally:
                 with self._lock:
                     self._busy = False
-            self._store(update, generation)
+            if not self._store(update, generation) and self.subscribers:
+                # polling restarted while this read was under way, and the new period's first read was skipped as
+                # busy: read again now rather than show "--" until the next tick
+                self.refresh()
 
         self._run(job)
 
-    def _store(self, update: Update, generation: int) -> None:
+    def _store(self, update: Update, generation: int) -> bool:
+        """Publish a read's result; False when it is dropped."""
         with self._lock:
             if generation != self._generation or not self._subscribers:
-                return  # polling stopped (or restarted) since the read began
+                return False  # polling stopped (or restarted) since the read began
             old = self._view
             new = update(old)
             changed = new != old
@@ -182,6 +186,7 @@ class Sampler:
         if changed:
             for key, callback in callbacks:
                 self._show(key, callback, new)
+        return True
 
     def _show(self, key: str, callback: Callable[[SourceView], None], view: SourceView) -> None:
         try:

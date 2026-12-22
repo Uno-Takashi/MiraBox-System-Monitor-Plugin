@@ -55,9 +55,11 @@ def status_rows(s: Snapshot) -> list[dict[str, Any]]:
                 for sensor in snapshot.ordered():
                     m = sensor_metric(sensor)
                     r = sensor_reading(m, snapshot, sensor)
-                    status = "ok" if r.number is not None else "missing"
-                    rows.append(_row(action, m.id, sensor.name, r.number, v.joined(r.text, r.unit), r.unit, r.sub,
-                                     status, "" if status == "ok" else "NO SENSOR"))  # fmt: skip
+                    if r.number is None:  # listed without a value: N/A, like any other metric without one
+                        rows.append(_row(action, m.id, sensor.name, None, v.NA, r.unit, r.sub, "missing", "NO SENSOR"))
+                    else:
+                        rows.append(_row(action, m.id, sensor.name, r.number, v.joined(r.text, r.unit), r.unit, r.sub,
+                                         "ok"))  # fmt: skip
             else:
                 e = s.errors.get("sensors", MonitorError("no sensor source"))
                 rows.append(_row(action, "sensors", "Sensors", None, v.NA, "", str(e), _status(e), _caption(e)))

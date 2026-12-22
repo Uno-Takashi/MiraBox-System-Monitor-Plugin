@@ -37,6 +37,8 @@ def check_lhm_request(method: str, url: str) -> None:
     if method != "GET" or not url.startswith(prefix):
         raise UnsafeRequest(f"refused: {method} {url}")
     port, _, path = url[len(prefix) :].partition("/")
-    if not port.isdigit() or "/" + path != LHM_PATH:
+    # ASCII digits, at most five: str.isdigit() alone also takes "８０８５" (which int() reads) and "²" (which int()
+    # rejects with a ValueError, as it does a 5000-digit string), so those would pass or escape as another error.
+    if not (port.isascii() and port.isdigit()) or len(port) > 5 or "/" + path != LHM_PATH:
         raise UnsafeRequest(f"refused: {method} {url}")
     lhm_url(int(port))

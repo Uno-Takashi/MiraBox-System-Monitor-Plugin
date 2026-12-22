@@ -116,9 +116,10 @@ def picture(action: str, settings: ActionSettings, view: SourceView) -> Picture:
     if m.source == "sensors" and sensor is None:
         reason = NOT_FOUND if action == "sensors" and settings.metric else NO_SENSOR
         return Picture(label, v.NA, "", "", reason, "missing", dim=True, **common)
-    if view.status == OFFLINE:
+    level = reading.level if reading.level is not None else (history[-1] if history else None)
+    if view.status == OFFLINE:  # the last value dimmed, its bar too (rates and rpm: scaled to the history)
         return Picture(label, reading.text, reading.unit, reading.sub, view.reason or "OFFLINE", "offline", False, True,
-                       reading.level, history, **common)  # fmt: skip
+                       level, history, **common)  # fmt: skip
     if reading.number is None:
         if len(view.history) <= 1:  # usage and rates need two readings: not yet
             return Picture(label, v.NONE, reading.unit, reading.sub, m.caption, history=history, **common)
@@ -127,7 +128,6 @@ def picture(action: str, settings: ActionSettings, view: SourceView) -> Picture:
     level_tone = tone(reading.alert, levels)
     warning = badge(m, level_tone)
     caption = warning or (IDLE if m.kind == FAN_RPM and reading.number == 0 else m.caption)
-    level = reading.level if reading.level is not None else (history[-1] if history else None)
     return Picture(label, reading.text, reading.unit, reading.sub, caption, level_tone, bool(warning), False, level,
                    history, **common)  # fmt: skip
 
@@ -139,9 +139,11 @@ def read_unit(m: Metric, settings: ActionSettings) -> str:
     return read(m, _EMPTY[m.source], settings.options()).unit
 
 
+# Samples with nothing read, so every metric of them reads "--" with the unit it is shown in (memory: NaN, since a
+# 0 would read "0 B" and give "-- B" for the used GB instead of "-- GB").
 _EMPTY: dict[str, object] = {
     "cpu": CpuSample(),
-    "memory": MemorySample(0, 0, float("nan")),
+    "memory": MemorySample(0, float("nan"), float("nan")),  # type: ignore[arg-type]
     "gpu": GpuSample(GpuInfo("", "")),
     "disk": DiskSample(VolumeInfo("", "")),
     "network": NetworkSample(AdapterInfo("", "")),

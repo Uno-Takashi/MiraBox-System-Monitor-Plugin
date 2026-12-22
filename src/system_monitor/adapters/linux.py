@@ -19,8 +19,9 @@ SOURCES = {
     "sensors": "psutil (hwmon)",
 }
 
-# hwmon chips and labels that stand for the CPU and the GPU temperature, best first.
-_CPU = (("coretemp", "package id 0"), ("k10temp", "tctl"), ("k10temp", "tdie"), ("zenpower", "tdie"))
+# hwmon chips and labels that stand for the CPU and the GPU temperature, best first. k10temp reports Tdie only when
+# Tctl carries an offset (Zen and Zen+ X models, Threadripper), and then Tdie is the real temperature.
+_CPU = (("coretemp", "package id 0"), ("k10temp", "tdie"), ("k10temp", "tctl"), ("zenpower", "tdie"))
 _GPU = (("amdgpu", "edge"), ("nouveau", ""), ("i915", ""))
 
 

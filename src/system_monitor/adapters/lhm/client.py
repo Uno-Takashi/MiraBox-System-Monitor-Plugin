@@ -9,6 +9,8 @@ are KEY=VALUE; nothing else in the file is read, and the values are never logged
 from __future__ import annotations
 
 import base64
+import codecs
+import http.client
 import json
 import os
 import sys
@@ -35,6 +37,21 @@ def _default_file(environ: Mapping[str, str]) -> str:
     return os.path.join(folder, FILE_NAME)
 
 
+def _decode(data: bytes) -> str:
+    """The credentials file's text: UTF-8 (with or without the BOM Windows editors and PowerShell write), or UTF-16
+    with a BOM (what Windows PowerShell's `>` writes)."""
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16")
+    return data.decode("utf-8-sig")
+
+
+def _unquote(value: str) -> str:
+    """One pair of matching quotes around a value is removed; quotes inside it or on one side only are kept."""
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def load_credentials(environ: Mapping[str, str] | None = None, path: str | None = None) -> tuple[str, str] | None:
     """(user, password) for LibreHardwareMonitor, or None when none is configured."""
     env = os.environ if environ is None else environ
@@ -43,13 +60,14 @@ def load_credentials(environ: Mapping[str, str] | None = None, path: str | None 
         return user, password  # the environment sets both: read no file
     found: dict[str, str] = {}
     try:
-        with open(path or _default_file(env), encoding="utf-8") as f:
-            for line in f:
-                key, sep, value = line.strip().partition("=")
-                if sep and key.strip() in (USER_ENV, PASSWORD_ENV):
-                    found[key.strip()] = value.strip().strip('"').strip("'")
-    except OSError:
-        pass
+        with open(path or _default_file(env), "rb") as f:
+            text = _decode(f.read())
+    except (OSError, UnicodeError):  # no file, or not text: as if there were none
+        text = ""
+    for line in text.splitlines():
+        key, sep, value = line.strip().partition("=")
+        if sep and key.strip() in (USER_ENV, PASSWORD_ENV):
+            found[key.strip()] = _unquote(value.strip())
     user = user if user is not None else found.get(USER_ENV)
     password = password if password is not None else found.get(PASSWORD_ENV)
     if user is None or password is None:
@@ -89,7 +107,9 @@ class LhmClient:
                 hint = "wrong user name or password" if self._credentials else f"set {USER_ENV} and {PASSWORD_ENV}"
                 raise NoAccess(f"LibreHardwareMonitor on {where} asks for a password ({hint})") from e
             raise SourceOffline(f"LibreHardwareMonitor on {where} answered HTTP {e.code}") from e
-        except (urllib.error.URLError, OSError, ValueError) as e:
+        except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as e:
+            # HTTPException: something that is not an HTTP server answered on the port (BadStatusLine), or the
+            # answer was cut short (IncompleteRead); urllib does not wrap those in URLError.
             raise SourceOffline(
                 f"LibreHardwareMonitor does not answer on {where} (not running, or its web server is off)"
             ) from e

@@ -1,0 +1,558 @@
+{
+ "id": 0,
+ "Text": "Sensor",
+ "Min": "Min",
+ "Value": "Value",
+ "Max": "Max",
+ "ImageURL": "",
+ "Children": [
+  {
+   "id": 1,
+   "Text": "DESKTOP-DEV",
+   "Min": "",
+   "Value": "",
+   "Max": "",
+   "ImageURL": "images_icon/computer.png",
+   "Children": [
+    {
+     "id": 2,
+     "Text": "ASUS PRIME Z790-P",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/mainboard.png",
+     "Children": [
+      {
+       "id": 3,
+       "Text": "Nuvoton NCT6798D",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/chip.png",
+       "Children": [
+        {
+         "id": 4,
+         "Text": "Voltages",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/voltage.png",
+         "Children": [
+          {
+           "id": 5,
+           "Text": "Vcore",
+           "Min": "0,712 V",
+           "Value": "1,234 V",
+           "Max": "1,398 V",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          }
+         ]
+        },
+        {
+         "id": 6,
+         "Text": "Temperatures",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/temperature.png",
+         "Children": [
+          {
+           "id": 7,
+           "Text": "Motherboard",
+           "Min": "31,0 °C",
+           "Value": "33,0 °C",
+           "Max": "35,0 °C",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          },
+          {
+           "id": 8,
+           "Text": "CPU",
+           "Min": "36,0 °C",
+           "Value": "44,0 °C",
+           "Max": "71,0 °C",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          },
+          {
+           "id": 9,
+           "Text": "Auxiliary",
+           "Min": "-",
+           "Value": "-",
+           "Max": "-",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          }
+         ]
+        },
+        {
+         "id": 10,
+         "Text": "Fans",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/fan.png",
+         "Children": [
+          {
+           "id": 11,
+           "Text": "Fan #1",
+           "Min": "1102 RPM",
+           "Value": "1180 RPM",
+           "Max": "1650 RPM",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          },
+          {
+           "id": 12,
+           "Text": "Fan #2",
+           "Min": "812 RPM",
+           "Value": "845 RPM",
+           "Max": "1210 RPM",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          },
+          {
+           "id": 13,
+           "Text": "Fan #7",
+           "Min": "0 RPM",
+           "Value": "0 RPM",
+           "Max": "0 RPM",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          }
+         ]
+        },
+        {
+         "id": 14,
+         "Text": "Controls",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/control.png",
+         "Children": [
+          {
+           "id": 15,
+           "Text": "Fan #1",
+           "Min": "40,0 %",
+           "Value": "45,0 %",
+           "Max": "70,0 %",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          },
+          {
+           "id": 16,
+           "Text": "Fan #2",
+           "Min": "35,0 %",
+           "Value": "38,0 %",
+           "Max": "60,0 %",
+           "ImageURL": "images/transparent.png",
+           "Children": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "Text": "Intel Core i9-14900KF",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/cpu.png",
+     "Children": [
+      {
+       "id": 18,
+       "Text": "Powers",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/power.png",
+       "Children": [
+        {
+         "id": 19,
+         "Text": "CPU Package",
+         "Min": "18,2 W",
+         "Value": "125,3 W",
+         "Max": "253,0 W",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 20,
+       "Text": "Clocks",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/clock.png",
+       "Children": [
+        {
+         "id": 21,
+         "Text": "Bus Speed",
+         "Min": "100,0 MHz",
+         "Value": "100,0 MHz",
+         "Max": "100,0 MHz",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 22,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 23,
+         "Text": "P-Core #1",
+         "Min": "30,0 °C",
+         "Value": "41,0 °C",
+         "Max": "88,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 24,
+         "Text": "CPU Package",
+         "Min": "32,0 °C",
+         "Value": "45,0 °C",
+         "Max": "91,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 25,
+         "Text": "Core Max",
+         "Min": "33,0 °C",
+         "Value": "48,0 °C",
+         "Max": "91,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 26,
+         "Text": "Core Average",
+         "Min": "30,0 °C",
+         "Value": "39,0 °C",
+         "Max": "80,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 27,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 28,
+         "Text": "CPU Total",
+         "Min": "0,4 %",
+         "Value": "12,3 %",
+         "Max": "100,0 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 29,
+         "Text": "CPU Core Max",
+         "Min": "3,0 %",
+         "Value": "40,0 %",
+         "Max": "100,0 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "Text": "Generic Memory",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/ram.png",
+     "Children": [
+      {
+       "id": 31,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 32,
+         "Text": "Memory",
+         "Min": "38,0 %",
+         "Value": "41,0 %",
+         "Max": "60,0 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 33,
+       "Text": "Data",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/data.png",
+       "Children": [
+        {
+         "id": 34,
+         "Text": "Memory Used",
+         "Min": "48,0 GB",
+         "Value": "52,1 GB",
+         "Max": "77,0 GB",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 35,
+     "Text": "NVIDIA GeForce RTX 4090",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/nvidia.png",
+     "Children": [
+      {
+       "id": 36,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 37,
+         "Text": "GPU Core",
+         "Min": "35,0 °C",
+         "Value": "41,0 °C",
+         "Max": "72,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 38,
+         "Text": "GPU Memory Junction",
+         "Min": "40,0 °C",
+         "Value": "48,0 °C",
+         "Max": "80,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 39,
+         "Text": "GPU Hot Spot",
+         "Min": "44,0 °C",
+         "Value": "51,0 °C",
+         "Max": "85,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 40,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 41,
+         "Text": "GPU Core",
+         "Min": "0,0 %",
+         "Value": "3,0 %",
+         "Max": "100,0 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 42,
+       "Text": "Fans",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/fan.png",
+       "Children": [
+        {
+         "id": 43,
+         "Text": "GPU Fan 1",
+         "Min": "0 RPM",
+         "Value": "0 RPM",
+         "Max": "1650 RPM",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 44,
+         "Text": "GPU Fan 2",
+         "Min": "0 RPM",
+         "Value": "0 RPM",
+         "Max": "1640 RPM",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 45,
+       "Text": "Controls",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/control.png",
+       "Children": [
+        {
+         "id": 46,
+         "Text": "GPU Fan 1",
+         "Min": "30,0 %",
+         "Value": "30,0 %",
+         "Max": "61,0 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 47,
+     "Text": "Micron_3500_MTFDKBA2T0TGD",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/hdd.png",
+     "Children": [
+      {
+       "id": 48,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 49,
+         "Text": "Composite Temperature",
+         "Min": "33,0 °C",
+         "Value": "37,0 °C",
+         "Max": "51,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 50,
+         "Text": "Temperature #1",
+         "Min": "33,0 °C",
+         "Value": "37,0 °C",
+         "Max": "51,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        },
+        {
+         "id": 51,
+         "Text": "Temperature #2",
+         "Min": "39,0 °C",
+         "Value": "45,0 °C",
+         "Max": "66,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 52,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 53,
+         "Text": "Used Space",
+         "Min": "61,4 %",
+         "Value": "61,4 %",
+         "Max": "61,4 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 54,
+     "Text": "WDC WD101EFBX",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/hdd.png",
+     "Children": [
+      {
+       "id": 55,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 56,
+         "Text": "Temperature",
+         "Min": "38,0 °C",
+         "Value": "42,0 °C",
+         "Max": "44,0 °C",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 57,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 58,
+         "Text": "Used Space",
+         "Min": "1,9 %",
+         "Value": "1,9 %",
+         "Max": "1,9 %",
+         "ImageURL": "images/transparent.png",
+         "Children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

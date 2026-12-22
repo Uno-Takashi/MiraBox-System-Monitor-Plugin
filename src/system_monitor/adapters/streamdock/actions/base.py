@@ -162,7 +162,8 @@ class MetricAction(Action):
 
     def on_send_to_plugin(self, payload: dict) -> None:
         """{"request": "describe"} -> {"describe": {action, platform, metrics, instanceLabel}} at once, then
-        {"instances": [{id, name, kind}], "error": null | "why"} once the list was read (in the background)."""
+        {"instances": [{id, name, kind}], "error": null | "why"} once the list was read (in the background; without
+        the "" default, which the property inspector lists itself)."""
         if payload.get("request") != "describe":
             return
         self.send_to_property_inspector({"describe": self.describe()})
@@ -170,5 +171,6 @@ class MetricAction(Action):
             self.registry.list_instances(self.kind, self.config.sensor_options(), self._send_instances)
 
     def _send_instances(self, choices: list[Choice], error: str | None) -> None:
-        listed = [{"id": c.id, "name": c.name, "kind": c.kind} for c in choices]
+        # "" (the default: all adapters) is not listed: the property inspector has its own first entry for it
+        listed = [{"id": c.id, "name": c.name, "kind": c.kind} for c in choices if c.id]
         self.send_to_property_inspector({"instances": listed, "error": error})
