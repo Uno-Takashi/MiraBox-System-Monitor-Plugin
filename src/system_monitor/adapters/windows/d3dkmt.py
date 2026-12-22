@@ -152,5 +152,11 @@ class D3dkmt:
         return {luid: _perf(luid, data) for luid, data in found.items()}
 
     def addresses(self) -> dict[Luid, PciAddress]:
+        """PCI addresses by LUID. An adapter that is not on PCI (a display-only or indirect adapter) answers
+        0xFFFFFFFF / 0xFFFF and is left out, as on the development PC."""
         found = self._query_all(KMTQAITYPE_ADAPTERADDRESS, D3DKMT_ADAPTERADDRESS)
-        return {luid: (a.BusNumber, a.DeviceNumber, a.FunctionNumber) for luid, a in found.items()}
+        return {
+            luid: (a.BusNumber, a.DeviceNumber, a.FunctionNumber)
+            for luid, a in found.items()
+            if a.BusNumber < 256 and a.DeviceNumber < 32 and a.FunctionNumber < 8
+        }

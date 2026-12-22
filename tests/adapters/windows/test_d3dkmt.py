@@ -122,9 +122,11 @@ def test_pci_addresses_and_every_adapter_closed():
             KmtAdapter(1, RTX, perfdata(temperature=364), address=(1, 0, 0)),
             KmtAdapter(2, SECOND, perfdata()),  # no address: refused
             KmtAdapter(3, (0, 7), status=STATUS_INVALID_PARAMETER),
+            # not on PCI: the development PC's second adapter answered like this
+            KmtAdapter(4, (0, 0x18DA9), perfdata(), address=(0xFFFFFFFF, 0xFFFF, 0xFFFF)),
         ]
     )
     assert D3dkmt(lambda: gdi).addresses() == {RTX: (1, 0, 0)}
-    assert [(h, t, size) for h, t, size, _ in gdi.queries] == [(1, 6, 12), (2, 6, 12), (3, 6, 12)]
-    assert sorted(gdi.closed) == [1, 2, 3]
+    assert [(h, t, size) for h, t, size, _ in gdi.queries] == [(1, 6, 12), (2, 6, 12), (3, 6, 12), (4, 6, 12)]
+    assert sorted(gdi.closed) == [1, 2, 3, 4]
     assert D3dkmt(lambda: FakeGdi32([], enum_status=0xC0000001)).addresses() == {}

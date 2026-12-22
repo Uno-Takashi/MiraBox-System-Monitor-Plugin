@@ -17,9 +17,9 @@ spec.loader.exec_module(exe_smoke)
 def test_log_tail_reads_what_was_written_since_the_offset(tmp_path):
     log = tmp_path / "plugin.log"
     assert exe_smoke.log_tail(log, 0) == ""
-    log.write_text("old line\n", encoding="utf-8")
+    log.write_text("old line\n", encoding="utf-8", newline="\n")
     offset = log.stat().st_size
-    with log.open("a", encoding="utf-8") as f:
+    with log.open("a", encoding="utf-8", newline="\n") as f:
         f.write("reading cpu|: new\n")
     assert exe_smoke.log_tail(log, offset) == "reading cpu|: new\n"
 
@@ -27,12 +27,12 @@ def test_log_tail_reads_what_was_written_since_the_offset(tmp_path):
 def test_log_tail_follows_a_rotation(tmp_path):
     """The handler renamed plugin.log to plugin.log.1 during the run and started a new one: the new lines of both."""
     log = tmp_path / "plugin.log"
-    log.write_text("x" * 100 + "\n", encoding="utf-8")
+    log.write_text("x" * 100 + "\n", encoding="utf-8", newline="\n")
     offset = log.stat().st_size
-    with log.open("a", encoding="utf-8") as f:
+    with log.open("a", encoding="utf-8", newline="\n") as f:
         f.write("before the rotation\n")
     log.rename(tmp_path / "plugin.log.1")
-    log.write_text("after\n", encoding="utf-8")
+    log.write_text("after\n", encoding="utf-8", newline="\n")
     assert exe_smoke.log_tail(log, offset) == "before the rotation\nafter\n"
     (tmp_path / "plugin.log.1").unlink()
     assert exe_smoke.log_tail(log, offset) == "after\n"  # the rotated file already gone: the new one whole
