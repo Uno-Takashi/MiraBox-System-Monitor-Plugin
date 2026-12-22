@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <text x="14" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">CPU</text>
+  <text x="14" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#ffffff"><tspan font-size="32">33</tspan><tspan font-size="13" dx="3">%</tspan></text>
+  <text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#bdbdbd">4.7 GHz</text>
+  
+  <path d="M14 128 H130" stroke="#333333" stroke-width="1.5"/>
+  <path d="M14 118.8 L18 117.5 L22 115 L26 116.2 L30 117.9 L34 115.4 L38 110.8 L42 112 L46 115.8 L50 116.7 L54 117.1 L58 114.1 L62 109.1 L66 111.2 L70 115 L74 116.2 L78 115.4 L82 113.3 L86 114.6 L90 115.8 L94 116.7 L98 115 L102 112 L106 109.5 L110 112.9 L114 115.4 L118 115.8 L122 113.7 L126 115 L130 114.1 L130 128 L14 128 Z" fill="#ffffff" fill-opacity="0.28"/>
+  <path d="M14 118.8 L18 117.5 L22 115 L26 116.2 L30 117.9 L34 115.4 L38 110.8 L42 112 L46 115.8 L50 116.7 L54 117.1 L58 114.1 L62 109.1 L66 111.2 L70 115 L74 116.2 L78 115.4 L82 113.3 L86 114.6 L90 115.8 L94 116.7 L98 115 L102 112 L106 109.5 L110 112.9 L114 115.4 L118 115.8 L122 113.7 L126 115 L130 114.1" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="14" y="29" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="#ffffff">Fan 1</text>
+  
+  <text x="160" y="31" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#5a5a5a"><tspan font-size="22">1180</tspan><tspan font-size="12" dx="3">rpm</tspan></text>
+  <rect x="14" y="41" width="148" height="5" rx="2.5" fill="#333333"/>
+  <rect x="14" y="41" width="58" height="5" rx="2.5" fill="#5a5a5a"/>
+  <text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="#bdbdbd">Fan 2</text>
+  <text x="160" y="82" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#5a5a5a"><tspan font-size="22">940</tspan><tspan font-size="12" dx="3">rpm</tspan></text>
+  <rect x="14" y="92" width="148" height="5" rx="2.5" fill="#333333"/>
+  <rect x="14" y="92" width="46" height="5" rx="2.5" fill="#5a5a5a"/>
+</svg>

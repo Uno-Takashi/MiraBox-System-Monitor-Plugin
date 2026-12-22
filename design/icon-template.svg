@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <!-- Icon template: one colour only (currentColor); parts that may take a second colour carry class="accent"
+       and set their own stroke or fill. Keep 12 px of margin and strokes of at least 6 px; no text, style,
+       script, filters or raster images. -->
+  <g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round">
+    <path d="M46 46 A38 38 0 1 0 98 46"/>
+    <path class="accent" stroke="currentColor" d="M72 24 V70"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">Fan 1</text>
+  <text x="164" y="30" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#5a5a5a"><tspan font-size="26">1180</tspan><tspan font-size="13" dx="3">rpm</tspan></text>
+  <text x="12" y="46" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#9fdbe6"></text>
+  <text x="164" y="47" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="11" fill="#5a5a5a">OFFLINE</text>
+  
+  <path d="M12 80 H164" stroke="#10343b" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M12 102 H164" stroke="#10343b" stroke-width="1.5"/>
+  <path d="M64.4 85.3 L69.7 84.8 L74.9 84.4 L80.1 84.8 L85.4 85.3 L90.6 84.8 L95.9 84.4 L101.1 84 L106.3 84.4 L111.6 84.8 L116.8 85.3 L122.1 84.8 L127.3 84.8 L132.6 84.4 L137.8 84.8 L143 84.8 L148.3 85.3 L153.5 84.8 L158.8 84.4 L164 84.8 L164 102 L64.4 102 Z" fill="#5a5a5a" fill-opacity="0.28"/>
+  <path d="M64.4 85.3 L69.7 84.8 L74.9 84.4 L80.1 84.8 L85.4 85.3 L90.6 84.8 L95.9 84.4 L101.1 84 L106.3 84.4 L111.6 84.8 L116.8 85.3 L122.1 84.8 L127.3 84.8 L132.6 84.4 L137.8 84.8 L143 84.8 L148.3 85.3 L153.5 84.8 L158.8 84.4 L164 84.8" fill="none" stroke="#5a5a5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

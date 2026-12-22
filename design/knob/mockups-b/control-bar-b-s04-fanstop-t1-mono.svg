@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">GPU fan</text>
+  <text x="164" y="30" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#ffffff"><tspan font-size="26">0</tspan><tspan font-size="13" dx="3">rpm</tspan></text>
+  <text x="12" y="46" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#bdbdbd">37°C</text>
+  <text x="164" y="47" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="11" fill="#ffffff">IDLE</text>
+  
+  <path d="M12 80 H164" stroke="#333333" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M12 102 H164" stroke="#333333" stroke-width="1.5"/>
+  <path d="M12 96.7 L17.2 97.6 L22.5 99.4 L27.7 100.7 L33 102 L38.2 102 L43.4 102 L48.7 102 L53.9 102 L59.2 102 L64.4 102 L69.7 102 L74.9 102 L80.1 102 L85.4 102 L90.6 102 L95.9 102 L101.1 102 L106.3 102 L111.6 102 L116.8 102 L122.1 102 L127.3 102 L132.6 102 L137.8 102 L143 102 L148.3 102 L153.5 102 L158.8 102 L164 102 L164 102 L12 102 Z" fill="#ffffff" fill-opacity="0.28"/>
+  <path d="M12 96.7 L17.2 97.6 L22.5 99.4 L27.7 100.7 L33 102 L38.2 102 L43.4 102 L48.7 102 L53.9 102 L59.2 102 L64.4 102 L69.7 102 L74.9 102 L80.1 102 L85.4 102 L90.6 102 L95.9 102 L101.1 102 L106.3 102 L111.6 102 L116.8 102 L122.1 102 L127.3 102 L132.6 102 L137.8 102 L143 102 L148.3 102 L153.5 102 L158.8 102 L164 102" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

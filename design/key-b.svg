@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <!-- Key layout B "value and history" (144x144): label, the value, one line (badge on alert) and a history
+       graph of the last 30 readings in the lower third. -->
+  <rect width="144" height="144" fill="{{bg}}"/>
+  <text x="14" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="{{fg}}">{{label}}</text>
+  <text x="14" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="{{valueColor}}"><tspan font-size="32">{{value}}</tspan><tspan font-size="13" dx="3">{{unit}}</tspan></text>
+  {{^alert}}<text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="{{fg2}}">{{keyLine}}</text>{{/alert}}
+  {{#alert}}<rect x="12" y="68" width="76" height="16" rx="3" fill="{{tone}}"/><text x="50" y="80" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="{{badgeText}}">{{keyLine}}</text>{{/alert}}
+  <path d="M14 128 H130" stroke="{{dim}}" stroke-width="1.5"/>
+  <path d="{{keyGraphArea}}" fill="{{tone}}" fill-opacity="0.28"/>
+  <path d="{{keyGraphLine}}" fill="none" stroke="{{tone}}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
