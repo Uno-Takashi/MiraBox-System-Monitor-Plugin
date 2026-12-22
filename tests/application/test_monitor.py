@@ -611,3 +611,21 @@ def test_a_log_that_raises_while_reading_still_ends_the_read():
     s.refresh()  # but the sampler is not stuck as busy
     jobs.run()
     assert s.view().status == OK
+
+
+def test_a_trace_sees_every_good_reading_and_cannot_stop_them():
+    seen = []
+
+    def trace(name, sample):
+        seen.append((name, sample))
+        raise RuntimeError("a broken diagnostic")
+
+    jobs = Jobs()
+    s = Sampler("cpu|", Script(1, SourceOffline("down"), 3), jobs, RecordingLog(), trace=trace)
+    s.subscribe("a", lambda v: None, FakeScheduler(), 1.0)
+    jobs.run()
+    s.refresh()
+    jobs.run()
+    s.refresh()
+    jobs.run()
+    assert seen == [("cpu|", 1), ("cpu|", 3)] and s.view().status == OK

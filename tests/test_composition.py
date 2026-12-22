@@ -86,15 +86,15 @@ def test_main_runs_until_the_connection_closes(monkeypatch, logged):
 
     FakePlugin.stopped.set()  # Stream Dock closes the connection at once
 
-    def fake_build(port, uuid, event, machine=None, connect=True):
-        built.append((port, uuid, event, machine, connect))
+    def fake_build(port, uuid, event, machine=None, connect=True, trace=False):
+        built.append((port, uuid, event, machine, connect, trace))
         return FakePlugin()
 
     slept = []
     monkeypatch.setattr(plugin_main, "build_plugin", fake_build)
     monkeypatch.setattr(plugin_main, "sleep", slept.append)
     plugin_main.main(ARGS)
-    assert built == [(5, "u", "registerPlugin", None, True)] and slept == [1.0]  # the SDK's start-up pause
+    assert built == [(5, "u", "registerPlugin", None, True, False)] and slept == [1.0]  # the SDK's start-up pause
     assert logged == [("info", "plugin start"), ("info", "plugin stopped")]
 
 
@@ -156,3 +156,21 @@ def test_the_plugin_refuses_to_start_with_an_unknown_simulator_value(monkeypatch
     assert e.value.code == 2
     assert logged[0] == ("info", "plugin start") and logged[1][0] == "error"
     assert logged[1][1].startswith("not starting: ") and "mutli" in logged[1][1] and len(logged) == 2
+
+
+def test_the_trace_logs_every_reading(monkeypatch):
+    """SYSTEM_MONITOR_TRACE=1 logs each sample (the binary's smoke test checks real CPU values with it)."""
+    lines = []
+    monkeypatch.setattr(plugin_main.Logger, "info", classmethod(lambda cls, m: lines.append(m)))
+    assert plugin_main.tracing({"SYSTEM_MONITOR_TRACE": "1"}) and not plugin_main.tracing({})
+    assert not plugin_main.tracing({"SYSTEM_MONITOR_TRACE": "yes"})
+    monkeypatch.setenv("SYSTEM_MONITOR_TRACE", "1")
+    assert plugin_main.tracing()
+    plugin = plugin_main.build_plugin(0, "u", "r", machine=simulated_machine("1"), connect=False, trace=True)
+    registry = plugin._create_action("com.unotakashi.systemmonitor.cpu", "c", {}, plugin).registry
+    registry.sampler("memory")._outcome()
+    assert lines and lines[0].startswith("reading memory|: MemorySample(")
+    quiet = plugin_main.build_plugin(0, "u", "r", machine=simulated_machine("1"), connect=False)
+    lines.clear()
+    quiet._create_action("com.unotakashi.systemmonitor.cpu", "c", {}, quiet).registry.sampler("memory")._outcome()
+    assert lines == []

@@ -45,6 +45,7 @@ def start_thread(job: Callable[[], None]) -> None:
 
 
 Update = Callable[[SourceView], SourceView]
+Trace = Callable[[str, Any], None]  # (sampler name, sample) after every good read: a diagnostic (SYSTEM_MONITOR_TRACE)
 
 
 def _missing(e: MonitorError) -> Update:
@@ -69,8 +70,10 @@ class Sampler:
         run_in_background: TaskRunner = start_thread,
         log: Log | None = None,
         history: int = HISTORY,
+        trace: Trace | None = None,
     ):
         self.name = name
+        self._trace = trace
         self._read = read
         self._run = run_in_background
         self._log = log or NullLog()
@@ -180,6 +183,11 @@ class Sampler:
         if self._last_logged is not None:
             self._log.info(f"{self.name}: reading again")
         self._last_logged = None
+        if self._trace is not None:
+            try:
+                self._trace(self.name, sample)
+            except Exception:  # a diagnostic must never stop the readings
+                pass
         return _ok(sample, self._history_size)
 
     def _store(self, update: Update | None, generation: int) -> bool:
@@ -249,8 +257,15 @@ def _sensor_key(options: SensorOptions) -> str:
 class SamplerRegistry:
     """One sampler per source and instance, and the lists for the property inspector's menus."""
 
-    def __init__(self, machine: Machine, run_in_background: TaskRunner = start_thread, log: Log | None = None):
+    def __init__(
+        self,
+        machine: Machine,
+        run_in_background: TaskRunner = start_thread,
+        log: Log | None = None,
+        trace: Trace | None = None,
+    ):
         self.machine = machine
+        self._trace = trace
         self._run = run_in_background
         self._log = log or NullLog()
         self._lock = threading.Lock()
@@ -264,7 +279,8 @@ class SamplerRegistry:
         with self._lock:
             s = self._samplers.get(name)
             if s is None:
-                s = self._samplers[name] = Sampler(name, self._reader(source, instance, options), self._run, self._log)
+                read = self._reader(source, instance, options)
+                s = self._samplers[name] = Sampler(name, read, self._run, self._log, trace=self._trace)
             return s
 
     def _reader(self, source: str, instance: str, options: SensorOptions) -> Callable[[], Any]:

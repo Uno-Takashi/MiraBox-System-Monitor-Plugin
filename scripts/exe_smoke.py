@@ -12,7 +12,9 @@ The fake Stream Dock is a WebSocket server on 127.0.0.1. The binary is started t
    each bring a new picture; when the WebSocket closes, the plugin exits by itself with code 0.
 2. The real PC, read only (SYSTEM_MONITOR_SIMULATOR=0): every action appears on a key and gets a picture, a value
    or "N/A" (a CI runner has no GPU and no sensors). This loads the platform adapters inside the frozen binary.
-   Nothing is pressed; the plugin only reads. --simulator-only skips this part.
+   Two busy loops load the CPU for a few seconds, and the readings the plugin logs (SYSTEM_MONITOR_TRACE=1) must
+   show a usage of at least 1 % with a core at least 25 % busy. Nothing is pressed; the plugin only reads.
+   --simulator-only skips this part.
 
 After each part, the new lines of logs/plugin.log next to the binary must exist and must not show a module that
 PyInstaller left out. Needs no hardware and no Stream Dock. Exit 0 when everything passed, 1 otherwise, 2 when the
@@ -160,12 +162,36 @@ async def simulated_steps(dock: FakeStreamDock) -> None:
             await dock.send("willDisappear", action, context, {"settings": {}, "controller": controller})
 
 
+LOAD_SECONDS = 4.0  # the CPU key reads every second: three or four readings under load
+LOAD = "import time\nend = time.monotonic() + 30\nwhile time.monotonic() < end: pass\n"  # ends by itself too
+CPU_READING = re.compile(r"reading cpu\|: CpuSample\(usage=([^,]+), utility=([^,]+), core_max=([^,]+),")
+
+
 async def real_steps(dock: FakeStreamDock) -> None:
-    """Read only: every action appears on a key. Nothing is pressed or turned."""
-    for column, action in enumerate(ACTIONS):
-        context = f"{action}-keypad"
-        await dock.send("willAppear", action, context, appear_payload("Keypad", column))
-        await dock.picture(context, "Keypad", "willAppear (real PC)")
+    """Read only: every action appears on a key, while two busy loops load the CPU for a few seconds (the CPU
+    readings must show it: see cpu_readings_are_plausible). Nothing is pressed or turned."""
+    load = [subprocess.Popen([sys.executable, "-c", LOAD]) for _ in range(2)]
+    try:
+        for column, action in enumerate(ACTIONS):
+            context = f"{action}-keypad"
+            await dock.send("willAppear", action, context, appear_payload("Keypad", column))
+            await dock.picture(context, "Keypad", "willAppear (real PC)")
+        await asyncio.sleep(LOAD_SECONDS)
+    finally:
+        for proc in load:
+            proc.kill()
+            proc.wait(timeout=10)
+
+
+def cpu_readings_are_plausible(written: str) -> None:
+    """The traced CPU readings (SYSTEM_MONITOR_TRACE=1) under the load: at least one with usage and a busy core.
+    A plugin that compared CPU times per calling thread read about 0 % on Windows; that must fail here."""
+    readings = []
+    for usage, _, core_max in CPU_READING.findall(written):
+        if usage != "None":
+            readings.append((float(usage), float(core_max)))
+    if not any(usage >= 1.0 and core >= 25.0 for usage, core in readings):
+        raise SmokeFailure(f"no plausible CPU reading under load (usage %, busiest core %): {readings or 'none'}")
 
 
 def log_tail(log: Path, offset: int) -> str:
@@ -182,10 +208,11 @@ async def run_plugin(
     log: Path,
     simulator: str,
     steps: Callable[[FakeStreamDock], Awaitable[None]],
+    check: Callable[[str], None] | None = None,
 ) -> None:
     dock = FakeStreamDock()
     offset = log.stat().st_size if log.is_file() else 0
-    env = {**os.environ, "SYSTEM_MONITOR_SIMULATOR": simulator}
+    env = {**os.environ, "SYSTEM_MONITOR_SIMULATOR": simulator, "SYSTEM_MONITOR_TRACE": "1" if check else "0"}
     with tempfile.TemporaryFile() as output:
         async with serve(dock.handler, "127.0.0.1", 0) as server:
             port = server.sockets[0].getsockname()[1]
@@ -228,6 +255,8 @@ async def run_plugin(
     for line in written.splitlines():
         if MISSING_MODULE.search(line):
             raise SmokeFailure(f"{log}: a module is missing from the binary: {line.strip()}")
+    if check is not None:
+        check(written)
 
 
 def version() -> str:
@@ -252,12 +281,15 @@ def main(argv: list[str] | None = None) -> int:
     def command(port: int) -> list[str]:
         return [str(exe), "-port", str(port), *arguments]
 
-    parts = [("simulated PC: every action on a key and a knob, presses, turns, settings, exit", "1", simulated_steps)]
+    parts: list[tuple[str, str, Callable, Callable | None]] = [
+        ("simulated PC: every action on a key and a knob, presses, turns, settings, exit", "1", simulated_steps, None)
+    ]
     if not args.simulator_only:
-        parts.append(("real PC, read only: every action on a key", "0", real_steps))
-    for title, simulator, steps in parts:
+        title = "real PC, read only: every action on a key, CPU readings plausible under load"
+        parts.append((title, "0", real_steps, cpu_readings_are_plausible))
+    for title, simulator, steps, check in parts:
         try:
-            asyncio.run(run_plugin(command, exe.parent, log, simulator, steps))
+            asyncio.run(run_plugin(command, exe.parent, log, simulator, steps, check))
         except SmokeFailure as e:
             print(f"FAIL {title}: {e}", file=sys.stderr)
             return 1

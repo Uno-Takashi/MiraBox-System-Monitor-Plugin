@@ -13,7 +13,8 @@ scenario nor off, the plugin logs it and does not start.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Sequence
+import os
+from collections.abc import Mapping, Sequence
 from time import sleep  # a name of this module: tests replace it here, not in the shared time module
 
 from .adapters.streamdock.actions import action_factory
@@ -23,12 +24,29 @@ from .application.monitor import SamplerRegistry, start_thread
 from .application.ports import Machine
 from .library import SimulatorSetting, open_machine
 
+TRACE_ENV = "SYSTEM_MONITOR_TRACE"  # "1": log every reading (a diagnostic; the smoke test checks real values with it)
+
+
+def _trace(name: str, sample: object) -> None:
+    Logger.info(f"reading {name}: {sample!r}")
+
+
+def tracing(environ: Mapping[str, str] | None = None) -> bool:
+    return (os.environ if environ is None else environ).get(TRACE_ENV, "").strip() == "1"
+
 
 def build_plugin(
-    port: int, plugin_uuid: str, register_event: str, machine: Machine | None = None, connect: bool = True
+    port: int,
+    plugin_uuid: str,
+    register_event: str,
+    machine: Machine | None = None,
+    connect: bool = True,
+    trace: bool = False,
 ) -> Plugin:
     """The plugin with everything wired: machine -> sampler registry -> metric actions -> runtime."""
-    registry = SamplerRegistry(machine or open_machine(), run_in_background=start_thread, log=Logger)
+    registry = SamplerRegistry(
+        machine or open_machine(), run_in_background=start_thread, log=Logger, trace=_trace if trace else None
+    )
     return Plugin(port, plugin_uuid, register_event, action_factory(registry), connect=connect)
 
 
@@ -50,7 +68,7 @@ def main(argv: Sequence[str] | None = None, startup_delay: float = 1.0) -> None:
     Logger.info("plugin start")
     sleep(startup_delay)  # as the SDK does: give Stream Dock a moment before connecting
     try:
-        plugin = build_plugin(args.port, args.pluginUUID, args.registerEvent)
+        plugin = build_plugin(args.port, args.pluginUUID, args.registerEvent, trace=tracing())
     except SimulatorSetting as e:
         Logger.error(f"not starting: {e}")
         raise SystemExit(2) from e
