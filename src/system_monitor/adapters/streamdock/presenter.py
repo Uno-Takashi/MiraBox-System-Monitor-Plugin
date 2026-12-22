@@ -126,7 +126,9 @@ def picture(action: str, settings: ActionSettings, view: SourceView) -> Picture:
         return Picture(label, reading.text, reading.unit, reading.sub, view.reason or "OFFLINE", "offline", False, True,
                        level, history, **common)  # fmt: skip
     if reading.number is None:
-        if len(view.history) <= 1:  # usage and rates need two readings: not yet
+        if len(view.history) <= 1 or any(h is not None for h in history):
+            # usage and rates need two readings (not yet), or a rate restarted for one reading (a counter reset, an
+            # adapter came or went): "--", not "no sensor"
             return Picture(label, v.NONE, reading.unit, reading.sub, m.caption, history=history, **common)
         return Picture(label, v.NA, "", reading.sub, NO_SENSOR, "missing", dim=True, **common)
     levels = parse_levels(settings.levels.get(m.id), m.levels)

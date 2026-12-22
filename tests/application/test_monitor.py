@@ -562,3 +562,52 @@ def test_cpu_sample_flows_to_a_subscriber_untouched():
     reg.subscription("ctx", "cpu", "", 1.0, seen.append).start(FakeScheduler())
     jobs.run()
     assert seen[-1].sample is sample
+
+
+# --- robustness: no out-of-order results, no sampler stuck as busy ---
+
+
+def test_a_tick_while_a_result_is_being_stored_does_not_start_a_second_read():
+    """Storing a result and ending the read happen under one lock: a newer read cannot overtake an older one."""
+    s, read, jobs, _, scheduler = rig()
+    s.subscribe("a", lambda v: None, scheduler, 1.0)
+    original = s._store
+
+    def store(update, generation):
+        s.refresh()  # a timer tick right before the result is stored: still busy, skipped
+        return original(update, generation)
+
+    s._store = store
+    jobs.run()
+    assert read.calls == 1 and s.view().status == OK
+
+
+def test_a_task_runner_that_cannot_start_the_job_does_not_leave_the_sampler_busy():
+    log = RecordingLog()
+    fails = [True]
+
+    def runner(job):
+        if fails.pop(0) if fails else False:
+            raise RuntimeError("can't start new thread")
+        job()
+
+    s = Sampler("cpu|", Script(1), runner, log)
+    s.subscribe("a", lambda v: None, FakeScheduler(), 1.0)  # the first read cannot start
+    assert any(level == "error" and "cannot start a read" in m for level, m in log.lines)
+    s.refresh()  # not stuck as busy: this one runs
+    assert s.view().status == OK
+
+
+def test_a_log_that_raises_while_reading_still_ends_the_read():
+    class LogThatRaises(RecordingLog):
+        def warning(self, message: str) -> None:
+            raise OSError("the log file is gone")
+
+    jobs = Jobs()
+    s = Sampler("cpu|", Script(SourceOffline("down"), 1), jobs, LogThatRaises())
+    s.subscribe("a", lambda v: None, FakeScheduler(), 1.0)
+    with pytest.raises(OSError):
+        jobs.run()  # the job's thread would end with this error
+    s.refresh()  # but the sampler is not stuck as busy
+    jobs.run()
+    assert s.view().status == OK

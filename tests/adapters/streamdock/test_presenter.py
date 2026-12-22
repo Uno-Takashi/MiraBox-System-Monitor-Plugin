@@ -349,3 +349,26 @@ def test_a_view_of_the_previous_source_waits_for_the_new_one():
 
     old = SourceView("ok", CpuSample(usage=10.0), (CpuSample(usage=10.0),))
     assert show("cpu", old, metric="cpu.temperature") == Picture("CPU", "--", "\u00b0C", "", "TEMP")
+
+
+def test_a_rate_that_restarts_for_one_reading_shows_dashes_not_no_sensor():
+    """A counter reset or an adapter that came or went gives one None after valid readings: "--", not N/A."""
+    from system_monitor.domain.samples import AdapterInfo, NetworkSample
+
+    net = AdapterInfo("", "All adapters")
+    samples = (NetworkSample(net, 1000.0, 10.0), NetworkSample(net, 2000.0, 20.0), NetworkSample(net, None, None))
+    p = show("network", SourceView("ok", samples[-1], samples))
+    assert (p.value, p.tone, p.dim, p.caption) == ("--", "normal", False, "DOWN")
+    never = tuple(NetworkSample(net, None, None) for _ in range(3))
+    p = show("network", SourceView("ok", never[-1], never))
+    assert (p.value, p.caption, p.dim) == ("N/A", "NO SENSOR", True)  # never had a value: really missing
+
+
+def test_the_cpu_temperature_line_is_drawable():
+    """A sensor renamed in LibreHardwareMonitor (or a free-text hwmon label) must not reach the picture as boxes."""
+    from system_monitor.domain.samples import CPU_TEMPERATURE, TEMPERATURE, SensorInfo, SensorSnapshot
+
+    sensor = SensorInfo("/intelcpu/0/temperature/0", "CPU\u6e29\u5ea6", TEMPERATURE, "Intel", CPU_TEMPERATURE)
+    snap = SensorSnapshot((sensor,), {sensor.id: 50.0})
+    p = show("cpu", SourceView("ok", snap, (snap,)), metric="cpu.temperature")
+    assert p.value == "50" and p.sub == ""

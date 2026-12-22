@@ -160,3 +160,33 @@ def test_a_wrong_answer_is_offline(handler):
     with serving(server) as port:
         with pytest.raises(SourceOffline, match=f"127.0.0.1:{port}"):
             LhmClient(port).fetch()
+
+
+class Redirector(http.server.BaseHTTPRequestHandler):
+    """Another program on the port that answers with a redirect (to fan control on another host)."""
+
+    target = ""
+
+    def do_GET(self) -> None:
+        self.send_response(302)
+        self.send_header("Location", self.target)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+@pytest.mark.parametrize("credentials", [None, ("me", "secret")])
+def test_a_redirect_is_never_followed(credentials):
+    """The one checked URL is the only one requested: no redirect to another path, host or method, and the password
+    never goes anywhere else."""
+    other = Server()
+    with serving(other) as other_port:
+        Redirector.target = f"http://localhost:{other_port}/Sensor?action=Set&id=/lpc/fan/0&value=0"
+        redirector = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Redirector)
+        redirector.daemon_threads = True
+        with serving(redirector) as port:
+            with pytest.raises(SourceOffline, match="HTTP 302"):
+                LhmClient(port, credentials).fetch()
+    assert other.requests == []

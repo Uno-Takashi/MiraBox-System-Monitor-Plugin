@@ -116,14 +116,14 @@ Settings (the action's settings panel):
 
 | Setting | Choices |
 |---|---|
-| Shows / Sensor | the metric (Fans & Temperatures: the sensor; "First fan found" by default) |
+| Shows / Sensor | the metric (Fans & Temperatures: the sensor; by default the first fan, or the first sensor when there is no fan) |
 | GPU / Drive / Adapter | GPU, Disk and Network only: which one (default: the first GPU, the system drive, all physical adapters) |
 | View | value and history graph (default) / value and bar |
 | Theme | white (default) / white with warnings in colour / cyan with warnings in colour |
 | Refresh | every 0.5 / 1 (default) / 2 / 5 seconds |
 | CPU usage | CPU only: like Task Manager (default; Windows' "% Processor Utility", scaled by the clock, capped at 100 %) / time-based (the share of time not idle, as on macOS and Linux) |
 | Unit | Network only: bits (Mb/s, default) / bytes (MB/s) per second |
-| Warn at / critical at | the warning levels of the metric shown; empty = the default, "off" = no warnings |
+| Warn at / critical at | the warning levels of the metric shown, in its unit (sizes and free space: the % in use); empty = the default, "off" = no warnings |
 | Fans & temps, LHM port | CPU and Fans & Temperatures on Windows: read LibreHardwareMonitor (off by default), and its port (8085) |
 
 | On screen | Meaning |

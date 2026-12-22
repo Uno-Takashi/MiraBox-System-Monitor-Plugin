@@ -415,10 +415,10 @@ def test_describe_answers_at_once(rig):
             "action": "cpu",
             "platform": "simulator",
             "metrics": [
-                {"id": "cpu.usage", "name": "Usage", "levels": [85.0, 95.0]},
-                {"id": "cpu.core_max", "name": "Busiest core", "levels": [95.0, 100.0]},
-                {"id": "cpu.clock", "name": "Clock", "levels": None},
-                {"id": "cpu.temperature", "name": "Temperature", "levels": [85.0, 95.0]},
+                {"id": "cpu.usage", "name": "Usage", "levels": [85.0, 95.0], "levelUnit": "%"},
+                {"id": "cpu.core_max", "name": "Busiest core", "levels": [95.0, 100.0], "levelUnit": "%"},
+                {"id": "cpu.clock", "name": "Clock", "levels": None, "levelUnit": "%"},
+                {"id": "cpu.temperature", "name": "Temperature", "levels": [85.0, 95.0], "levelUnit": "\u00b0C"},
             ],
             "instanceLabel": "",
             "sensorLevels": [80.0, 90.0],
@@ -489,3 +489,11 @@ def test_the_factory_makes_one_metric_action_per_kind(rig):
     assert create(PREFIX + "battery", "x", {}, rig.plugin) is None
     assert create("battery", "x", {}, rig.plugin) is None
     assert rig.plugin._create_action(PREFIX + "nope", "x", {}, rig.plugin) is None
+
+
+def test_the_warning_levels_say_what_they_compare_with():
+    from system_monitor.adapters.streamdock.actions.base import level_unit
+
+    units = {mid: level_unit(presenter.METRICS[mid]) for mid in presenter.METRICS}
+    assert units["memory.used_bytes"] == units["gpu.memory"] == units["disk.free"] == units["disk.used"] == "% used"
+    assert units["cpu.usage"] == units["memory.used"] == "%" and units["gpu.temperature"] == "\u00b0C"

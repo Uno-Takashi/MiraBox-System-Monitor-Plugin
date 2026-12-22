@@ -17,6 +17,8 @@ from ctypes import POINTER, Structure, byref, c_double, c_size_t, c_uint32, c_vo
 from dataclasses import dataclass
 from typing import Any
 
+from ...domain.rates import MAX_GAP
+
 ERROR_SUCCESS = 0
 PDH_MORE_DATA = 0x800007D2
 PDH_NO_DATA = 0x800007D5
@@ -104,6 +106,7 @@ class CounterSet:
 
     min_interval = 0.25
     retry_seconds = 30.0
+    max_gap = MAX_GAP  # a longer pause since the last collection: rates wait for the next one (not an average)
 
     def __init__(
         self,
@@ -167,6 +170,8 @@ class CounterSet:
             status = self._lib.PdhCollectQueryData(self._query)
             if status != ERROR_SUCCESS:  # PDH_NO_DATA: no counter has an instance right now
                 return self._empty()
+            if self._last is not None and now - self._last[0] > self.max_gap:
+                self._collections = 0
             self._collections += 1
             values = self._empty()
             for counter in self.counters:

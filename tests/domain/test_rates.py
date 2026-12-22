@@ -1,6 +1,6 @@
 """Rates from cumulative counters."""
 
-from system_monitor.domain.rates import RateMeter
+from system_monitor.domain.rates import MAX_GAP, RateMeter
 
 
 def test_the_first_reading_gives_no_rate():
@@ -49,3 +49,12 @@ def test_forget_drops_the_counters_not_kept():
     meter.forget(set())
     meter.forget(set())  # empty already: fine
     assert meter.rate("eth0", 20.0, 2.0) is None
+
+
+def test_a_long_gap_restarts_the_meter():
+    meter = RateMeter()
+    assert meter.rate("x", 0, 0.0) is None
+    assert meter.rate("x", 100, 1.0) == 100.0
+    assert meter.rate("x", 10_000, 1.0 + MAX_GAP + 1) is None  # not the average over the pause
+    assert meter.rate("x", 10_200, 3.0 + MAX_GAP) == 200.0  # and from there on as before
+    assert RateMeter(max_gap=1.0).rate("y", 0, 0.0) is None

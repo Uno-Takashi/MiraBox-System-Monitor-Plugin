@@ -150,34 +150,45 @@ class Sampler:
             generation = self._generation
 
         def job() -> None:
+            update: Update | None = None
             try:
-                sample = self._read()
-            except (NoAccess, NotAvailable, NotFound) as e:
-                self._log_once(f"{self.name}: {e}")
-                update = _missing(e)
-            except Exception as e:  # SourceOffline and anything unexpected: keep the last sample
-                self._log_once(f"{self.name}: {e}" if isinstance(e, MonitorError) else f"{self.name}: {e!r}")
-                update = _offline(e)
-            else:
-                if self._last_logged is not None:
-                    self._log.info(f"{self.name}: reading again")
-                self._last_logged = None
-                update = _ok(sample, self._history_size)
+                update = self._outcome()
             finally:
-                with self._lock:
-                    self._busy = False
-            if not self._store(update, generation) and self.subscribers:
+                stored = self._store(update, generation)  # also ends "busy", under the same lock
+            if not stored and update is not None and self.subscribers:
                 # polling restarted while this read was under way, and the new period's first read was skipped as
                 # busy: read again now rather than show "--" until the next tick
                 self.refresh()
 
-        self._run(job)
+        try:
+            self._run(job)
+        except Exception as e:  # no thread for the job: do not stay "busy" for ever
+            with self._lock:
+                self._busy = False
+            self._log.error(f"{self.name}: cannot start a read: {e!r}")
 
-    def _store(self, update: Update, generation: int) -> bool:
-        """Publish a read's result; False when it is dropped."""
+    def _outcome(self) -> Update:
+        """Read the source once: how the view changes."""
+        try:
+            sample = self._read()
+        except (NoAccess, NotAvailable, NotFound) as e:
+            self._log_once(f"{self.name}: {e}")
+            return _missing(e)
+        except Exception as e:  # SourceOffline and anything unexpected: keep the last sample
+            self._log_once(f"{self.name}: {e}" if isinstance(e, MonitorError) else f"{self.name}: {e!r}")
+            return _offline(e)
+        if self._last_logged is not None:
+            self._log.info(f"{self.name}: reading again")
+        self._last_logged = None
+        return _ok(sample, self._history_size)
+
+    def _store(self, update: Update | None, generation: int) -> bool:
+        """Publish a read's result and end the read; False when it is dropped. Storing and ending "busy" happen under
+        one lock, so a timer tick cannot start a newer read that would be stored before this older one."""
         with self._lock:
-            if generation != self._generation or not self._subscribers:
-                return False  # polling stopped (or restarted) since the read began
+            self._busy = False
+            if update is None or generation != self._generation or not self._subscribers:
+                return False  # the read failed to finish, or polling stopped (or restarted) since it began
             old = self._view
             new = update(old)
             changed = new != old

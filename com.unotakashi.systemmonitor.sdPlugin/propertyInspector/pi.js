@@ -4,7 +4,8 @@
 // show only for those actions, data-platform="windows" only on that system, data-controller only on a key or knob.
 // The lists come from the plugin:
 //   sendToPlugin {"request": "describe"} -> sendToPropertyInspector {"describe": {"action", "platform", "metrics":
-//     [{"id", "name", "levels": [high, critical] | null}], "instanceLabel", "sensorLevels": [high, critical]}}
+//     [{"id", "name", "levels": [high, critical] | null, "levelUnit": "%" | "% used" | "°C"}], "instanceLabel",
+//     "sensorLevels": [high, critical]}}
 //   and then {"instances": [{"id", "name", "kind"}], "error": null | "why"} (GPUs, drives, adapters or sensors)
 // Warning levels are saved per metric: settings.levels[metric] = {"high": "85", "critical": "95"} ("" = default,
 // "off" in the first box = no warnings).
@@ -48,9 +49,10 @@ function currentMetric() {
   const id = settings.metric || "";
   if (kind() === "sensors") {
     const sensors = instances || [];
-    const sensor = sensors.find((s) => s.id === id) || (id ? null : sensors.find((s) => s.kind === "fan"));
+    // "" = the first fan, else the first sensor (as the plugin chooses)
+    const sensor = id ? sensors.find((s) => s.id === id) : sensors.find((s) => s.kind === "fan") || sensors[0];
     if (!sensor || sensor.kind !== "temperature") return null;
-    return { id: "sensor:" + sensor.id, levels: info.sensorLevels || null };
+    return { id: "sensor:" + sensor.id, levels: info.sensorLevels || null, levelUnit: "\u00b0C" };
   }
   return info.metrics.find((m) => m.id === id) || info.metrics[0] || null;
 }
@@ -61,7 +63,7 @@ function fill() {
   const instanceSelect = document.getElementById("instance");
   if (k === "sensors") {
     document.getElementById("metric-label").textContent = "Sensor";
-    fillSelect(metricSelect, [["", "First fan found"]], instances, settings.metric || "");
+    fillSelect(metricSelect, [["", "First fan (or first sensor)"]], instances, settings.metric || "");
   } else {
     document.getElementById("metric-label").textContent = "Shows";
     fillSelect(metricSelect, [], info ? info.metrics : [], settings.metric || "");
@@ -95,6 +97,7 @@ function fill() {
     critical.placeholder = String(m.levels[1]);
     high.value = saved.high || "";
     critical.value = saved.critical || "";
+    document.getElementById("level-unit").textContent = m.levelUnit || "";
   }
   const error = document.getElementById("error");
   error.hidden = !listError;

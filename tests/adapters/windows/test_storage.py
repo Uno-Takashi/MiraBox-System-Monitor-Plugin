@@ -54,10 +54,10 @@ def test_reads_model_and_temperature_with_a_handle_without_rights():
     assert sorted(fake.closed) == [0x200, 0x204]  # every handle closed again
 
 
-def test_answers_are_kept_for_two_seconds_and_the_model_for_longer():
+def test_answers_are_kept_for_a_while_and_the_model_for_longer():
     query, fake, clock = make()
     query.read(1)
-    clock.advance(1.5)
+    clock.advance(StorageQuery.cache_seconds - 0.5)
     query.read(1)
     assert len(fake.opened) == 1
     fake.drives[1].temperature = temperature_descriptor([45, 44], 86, 88)
@@ -70,10 +70,10 @@ def test_a_missing_drive_gives_nothing_and_forgets_its_model():
     query, fake, clock = make()
     assert query.read(1).product == NVME
     del fake.drives[1]
-    clock.advance(3)
+    clock.advance(StorageQuery.cache_seconds + 1)
     assert query.read(1) == DriveInfo()
     fake.drives[1] = Drive(device_descriptor("Another SSD"), None)
-    clock.advance(3)
+    clock.advance(StorageQuery.cache_seconds + 1)
     assert query.read(1) == DriveInfo("Another SSD", None)  # a new drive with this number; no temperature
     assert query.read(5) == DriveInfo()
 
@@ -89,10 +89,10 @@ def test_a_drive_that_does_not_answer_the_model_is_asked_again():
     query, _, clock = make(fake)
     assert query.read(2) == DriveInfo("", 30.0)
     fake.drives[2].device = device_descriptor(None)  # answers, but without a product id
-    clock.advance(3)
+    clock.advance(StorageQuery.cache_seconds + 1)
     assert query.read(2).product == ""
     fake.drives[2].device = device_descriptor("USB SSD")
-    clock.advance(3)
+    clock.advance(StorageQuery.cache_seconds + 1)
     assert query.read(2).product == "USB SSD"
 
 
@@ -102,3 +102,28 @@ def test_no_kernel32_gives_nothing(error):
         raise error
 
     assert StorageQuery(loader, Clock()).read(0) == DriveInfo()
+
+
+def test_each_drive_has_its_own_lock():
+    """A drive that blocks (a USB bridge, a disk spinning up) does not hold up a read of another drive."""
+    import threading
+
+    query, fake, _ = make()
+    entered, release = threading.Event(), threading.Event()
+    original = fake.DeviceIoControl
+
+    def slow(handle, *args):
+        if fake._handles.get(handle) == 1:
+            entered.set()
+            release.wait(5)
+        return original(handle, *args)
+
+    fake.DeviceIoControl = slow
+    t = threading.Thread(target=query.read, args=(1,))
+    t.start()
+    assert entered.wait(5)
+    try:
+        assert query.read(0).product  # drive 0 answers while drive 1 is stuck
+    finally:
+        release.set()
+        t.join(5)

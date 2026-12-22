@@ -79,3 +79,19 @@ def test_no_clock(freq):
 def test_the_real_psutil_by_default():
     cpu = PsutilCpu()
     assert cpu._ps is psutil
+
+
+def test_after_a_long_pause_the_first_call_has_no_usage_again():
+    """psutil would give the average since the last call, minutes ago: shown as "--" instead, like the first call."""
+    from system_monitor.domain.rates import MAX_GAP
+
+    now = [0.0]
+    ps = FakePsutil([0.0, 0.0], [40.0, 60.0], [10.0, 30.0], [20.0, 20.0], freq=None)
+    cpu = PsutilCpu(ps, use_freq=False, clock=lambda: now[0])
+    cpu.read()
+    now[0] = 1.0
+    assert cpu.read().usage == 50.0
+    now[0] = 1.0 + MAX_GAP + 1
+    assert cpu.read().usage is None
+    now[0] += 1
+    assert cpu.read().usage == 20.0

@@ -58,8 +58,8 @@ Refresh interval as a setting (0.5 / 1 / 2 / 5 s), 1 s by default.
 
 - Nothing read yet: `--`.
 - Warning levels (settings, defaults): usage 85 % high / 95 % critical; disk space used 90 % / 95 %;
-  temperatures per kind (CPU 85 / 95 °C, GPU 80 / 90 °C, SSD 70 / 80 °C or the drive's own warning and critical
-  values). Mono theme: a white badge ("HIGH", "LOW SPACE"); colour themes: amber and red.
+  temperatures per kind (CPU 85 / 95 °C, GPU 80 / 90 °C, drives 65 / 75 °C, other sensors 80 / 90 °C). Mono theme: a
+  white badge ("HIGH", "LOW SPACE"); colour themes: amber and red.
 - A metric that needs a source the user does not have, or that the hardware lacks: "N/A" with "NO ACCESS" or
   "NO SENSOR" (for example CPU temperature without LibreHardwareMonitor).
 - Source stopped (LibreHardwareMonitor closed, GPU driver restarting): the last value dimmed with "OFFLINE".

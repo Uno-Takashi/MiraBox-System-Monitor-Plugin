@@ -3,7 +3,7 @@ name: Build
 # Builds the release files on each system (PyInstaller does not cross-compile) and assembles them:
 # - the MiraBox Stream Dock plugin zip, with the Windows exe and the macOS binary
 # - the command line for Windows, macOS and Linux (MiraBox Stream Dock has no Linux version)
-# Called by ci.yml (every push) and release.yml (tags).
+# Called by ci.yml (pushes to main, pull requests) and release.yml (tags).
 on:
   workflow_call:
     inputs:

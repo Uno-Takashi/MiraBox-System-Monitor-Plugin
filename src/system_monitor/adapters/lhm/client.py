@@ -78,9 +78,19 @@ def load_credentials(environ: Mapping[str, str] | None = None, path: str | None 
 Opener = Callable[[urllib.request.Request, float], Any]
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse every redirect: a reply on the port must not send the plugin (and its password) anywhere else. The 3xx
+    answer then raises HTTPError, which counts as LibreHardwareMonitor not answering properly."""
+
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        return None
+
+
 def _open(request: urllib.request.Request, timeout: float) -> Any:
-    # No proxy: the request must go straight to this computer, whatever the system's proxy settings say.
-    return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=timeout)
+    # No proxy: the request must go straight to this computer, whatever the system's proxy settings say; and no
+    # redirect, so the one checked URL is the only one ever requested.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
+    return opener.open(request, timeout=timeout)
 
 
 class LhmClient:

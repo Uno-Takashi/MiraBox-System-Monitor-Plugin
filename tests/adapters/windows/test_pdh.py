@@ -175,3 +175,17 @@ def test_close_and_open_again():
 def test_pdh_error_message():
     e = PdhError("PdhCollectQueryData", -1073738810)
     assert e.status == 0xC0000BC6 and "0xC0000BC6" in str(e) and isinstance(e, OSError)
+
+
+def test_after_a_long_pause_rates_wait_for_the_next_collection():
+    """Polling stopped while no key showed it: the first collection after the pause would give the average over
+    minutes, so rate counters stay empty until the next one."""
+    counters, fake, clock = make()
+    counters.read()
+    clock.advance(1)
+    assert counters.read()["utility"] == {"": 65.1}
+    clock.advance(CounterSet.max_gap + 1)
+    again = counters.read()
+    assert again["utility"] == {} and again["frequency"] == {"": 3200.0}
+    clock.advance(1)
+    assert counters.read()["utility"] == {"": 65.1}

@@ -68,7 +68,7 @@ class PsutilNetwork:
         down = self._rates.rate(f"{key}:down", received, now)
         upload = self._rates.rate(f"{key}:up", sent, now)
         if adapter_id == ALL:
-            if self._last_names is not None and names != self._last_names:
+            if self._last_names is not None and set(names) != set(self._last_names):
                 down = upload = None  # an adapter came or went: the sum jumped, start again
             self._last_names = names
         return NetworkSample(adapter=adapter, down_rate=down, up_rate=upload, link_mbps=link)

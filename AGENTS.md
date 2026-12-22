@@ -30,8 +30,8 @@ uv run python scripts/export_icons.py --chrome <chrome> --workdir <dir>   # afte
 Building: `uv run pyinstaller --noconfirm main.spec` (the plugin, on Windows or macOS; then `scripts/exe_smoke.py`)
 and `uv run pyinstaller --noconfirm cli.spec` (the command line; then `scripts/cli_smoke.py`); then
 `scripts/licenses.py` (the full licence texts of what the binaries bundle) and `scripts/package.py plugin|cli`. CI
-runs the checks (`.github/workflows/test.yml`) and builds everything (`build.yml`) on every push; a `v*` tag runs
-both again and publishes a release (`release.yml`). From WSL, build and read Windows with the Windows `uv.exe` in a
+(`ci.yml`) runs the checks (`test.yml`) and builds everything (`build.yml`) on every push to `main` and on every pull
+request; a `v*` tag runs both again and publishes a release (`release.yml`). From WSL, build and read Windows with the Windows `uv.exe` in a
 Windows clone.
 
 Environment: `.devcontainer/` (the simulated PC, no hardware in the container). Periodic maintenance:

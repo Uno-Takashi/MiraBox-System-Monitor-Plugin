@@ -282,7 +282,7 @@ def sensor_reading(m: Metric, snapshot: SensorSnapshot, sensor: SensorInfo | Non
     if sensor is None:
         return Reading(None, v.NA, "")
     value = snapshot.value(sensor)
-    sub = sensor.name if m.role else v.ascii_text(sensor.hardware, "")
+    sub = v.ascii_text(sensor.name if m.role else sensor.hardware, "")
     if sensor.kind == FAN:
         return Reading(value, *v.rpm(value), sub=sub, floor=1000.0)
     return Reading(value, *v.temperature(value), sub=sub, level=v.clamp_percent(value), alert=value)

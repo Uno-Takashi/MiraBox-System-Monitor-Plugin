@@ -1,7 +1,7 @@
 name: Test
 
 # Lint, the tests with coverage on Linux, and the check that the committed images are up to date.
-# Called by ci.yml (every push and pull request, with the coverage comment) and by release.yml (a tag, before
+# Called by ci.yml (pushes to main and pull requests, with the coverage comment) and by release.yml (a tag, before
 # anything is published). The permissions come from the calling job: ci.yml grants what the coverage comment
 # needs, release.yml only read access.
 on:

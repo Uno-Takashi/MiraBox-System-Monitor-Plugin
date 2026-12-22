@@ -18,7 +18,15 @@ import threading
 
 from ....application.monitor import SamplerRegistry, SourceView, Subscription
 from ....application.use_cases import Choice
-from ....domain.metrics import ACTION_METRICS, SENSOR_TEMPERATURE_LEVELS, step
+from ....domain.metrics import (
+    ACTION_METRICS,
+    SENSOR_TEMPERATURE_LEVELS,
+    SIZE,
+    SPACE,
+    TEMPERATURE,
+    Metric,
+    step,
+)
 from ....domain.samples import SensorSnapshot
 from ...render import data_url, draw_key, draw_knob
 from .. import presenter
@@ -26,6 +34,16 @@ from ..runtime.action import Action
 from ..settings import ActionSettings
 
 KNOB = "Knob"
+
+
+def level_unit(m: Metric) -> str:
+    """What a metric's warning levels are compared with, for the settings panel: sizes and free space warn on the
+    share in use."""
+    if m.kind == TEMPERATURE:
+        return "\u00b0C"
+    return "% used" if m.kind == SIZE or m.warning == SPACE else "%"
+
+
 INSTANCE_LABELS = {"gpu": "GPU", "disk": "Drive", "network": "Adapter", "sensors": "Sensor"}
 
 
@@ -150,7 +168,12 @@ class MetricAction(Action):
     # --- the property inspector ---
     def describe(self) -> dict:
         metrics = [
-            {"id": mid, "name": presenter.METRICS[mid].name, "levels": presenter.METRICS[mid].levels}
+            {
+                "id": mid,
+                "name": presenter.METRICS[mid].name,
+                "levels": presenter.METRICS[mid].levels,
+                "levelUnit": level_unit(presenter.METRICS[mid]),
+            }
             for mid in ACTION_METRICS[self.kind]
         ]
         return {

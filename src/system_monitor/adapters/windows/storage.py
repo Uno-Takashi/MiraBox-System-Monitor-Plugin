@@ -107,20 +107,27 @@ def parse_temperature(data: bytes) -> tuple[float | None, float | None, float | 
 
 class StorageQuery:
     """`read(index)` gives PhysicalDrive<index>'s model and temperature. Never raises: a drive that cannot be
-    opened or does not answer gives an empty or partial DriveInfo."""
+    opened or does not answer gives an empty or partial DriveInfo.
 
-    cache_seconds = 2.0
+    An answer is kept for `cache_seconds`: drive temperatures change slowly, and asking less often keeps the query
+    from adding work for a drive that is resting. Each drive has its own lock, so a slow drive (a USB bridge, a disk
+    spinning up) does not hold up the others."""
+
+    cache_seconds = 30.0
 
     def __init__(self, loader: Callable[[], Any] = load_kernel32, clock: Callable[[], float] = time.monotonic):
         self._loader = loader
         self._clock = clock
         self._lib: Any = None
-        self._lock = threading.Lock()
+        self._lock = threading.Lock()  # guards the lock table and the library
+        self._drive_locks: dict[int, threading.Lock] = {}
         self._cache: dict[int, tuple[float, DriveInfo]] = {}
         self._products: dict[int, str] = {}
 
     def read(self, index: int) -> DriveInfo:
         with self._lock:
+            drive_lock = self._drive_locks.setdefault(index, threading.Lock())
+        with drive_lock:
             now = self._clock()
             cached = self._cache.get(index)
             if cached is not None and now - cached[0] < self.cache_seconds:

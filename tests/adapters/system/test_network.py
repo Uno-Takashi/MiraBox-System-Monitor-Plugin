@@ -247,3 +247,14 @@ def test_a_counter_that_went_backwards_restarts_the_rates():
 
 def test_the_real_psutil_by_default():
     assert PsutilNetwork()._ps is psutil
+
+
+def test_all_adapters_in_another_order_is_the_same_set():
+    """psutil may list the same adapters in another order: the rates go on."""
+    network, ps, clock = make()
+    network.read("")
+    ps.stats = dict(reversed(list(ps.stats.items())))
+    ps.counters = {name: snetio(c.bytes_sent + 1000, c.bytes_recv + 2000, *c[2:]) for name, c in ps.counters.items()}
+    clock.now += 1
+    sample = network.read("")
+    assert sample.down_rate is not None and sample.up_rate is not None
