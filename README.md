@@ -64,7 +64,7 @@ NVIDIA, Microsoft or Apple.
 
 | Platform | Status |
 |---|---|
-| Windows 11, Intel Core i9-14900KF, ASUS PRIME Z790-P, GeForce RTX 4090, NVMe SSD and SATA HDD | every source read on the real PC, unelevated (CPU, memory, GPU through NVML and through Windows' counters, disks with temperatures, network); the binaries built and smoke-tested there; **not yet tried in Stream Dock on a device** |
+| Windows 11, Intel Core i9-14900KF, ASUS PRIME Z790-P, GeForce RTX 4090, NVMe SSD and SATA HDD | every source read on the real PC, unelevated (CPU, memory, GPU through NVML and through Windows' counters, disks with temperatures, network); the binaries built and smoke-tested there; **tried in MiraBox Stream Dock 3.10.206 on an N4 Pro E**: the CPU, GPU, memory and disk actions on the knobs (values, history graphs, turning, pressing, themes); keys not yet tried on the device |
 | Windows with an AMD or Intel GPU | expected through Windows' counters; untested |
 | Windows with LibreHardwareMonitor | tested against a simulated LibreHardwareMonitor and its published data format only |
 | macOS (Apple silicon) | built and smoke-tested by CI only, never run on a Mac: see [docs/testing-macos.md](docs/testing-macos.md) to test it |

@@ -125,10 +125,16 @@ All read-only, unelevated, run from WSL through the Windows host (`powershell.ex
   real read-only pass (`scripts/exe_smoke.py`, `scripts/cli_smoke.py`).
 - Verified only by research: the macOS sources; LibreHardwareMonitor's and PawnIO's behaviour and licences; HWiNFO's
   shared-memory terms; NVML's behaviour on other NVIDIA cards.
-- Not verified: the plugin inside MiraBox Stream Dock on the N4 Pro (actions that list both the Keypad and the Knob
-  controller have not been tried on a device; the sibling plugins used one controller per action); AMD and Intel GPUs (ADLX and IGCL exist; the vendor-neutral PDH and D3DKMT paths should cover usage
-  and, where the driver fills it, temperature); a non-zero GPU fan reading; LibreHardwareMonitor on this board and
-  next to Armoury Crate; HWiNFO; any macOS behaviour; anything on the Stream Dock device (no plugin exists yet).
+- Verified on the device (2026-12-22, with the owner, MiraBox Stream Dock 3.10.206 on Windows 11, an N4 Pro E): the
+  cpu, gpu, memory and disk actions placed on the four knobs (actions listing both the Keypad and the Knob controller
+  can be put on knobs); the control bar showed live values with their history graphs (CPU 10 % at 5.03 GHz, GPU
+  29 % at 46 °C, RAM 37 % of 128 GB, C: 62 % used, 729 GB free); turning stepped through the metrics, pressing
+  toggled the history / value view, and the status and accent themes worked; the property inspector opened with
+  every setting.
+- Not verified: the actions on keys on the device, and the network and sensors actions there; AMD and Intel GPUs
+  (ADLX and IGCL exist; the vendor-neutral PDH and D3DKMT paths should cover usage and, where the driver fills it,
+  temperature); a non-zero GPU fan reading; LibreHardwareMonitor on this board and next to Armoury Crate; HWiNFO;
+  any macOS behaviour.
 
 ## Risks and safety rules
 
