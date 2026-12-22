@@ -28,7 +28,7 @@ FILE_ENV = "SYSTEM_MONITOR_CREDENTIALS_FILE"
 FILE_NAME = "credentials.env"
 TIMEOUT = 1.5  # seconds: on this computer it answers in a few milliseconds or not at all
 MAX_BYTES = 16 * 1024 * 1024
-ATTEMPTS = 3  # a connection reset or a timeout is tried again (see LhmClient._get)
+ATTEMPTS = 3  # a connection reset or a stalled answer is tried again (see LhmClient._get)
 
 
 def _default_file(environ: Mapping[str, str]) -> str:
@@ -102,16 +102,20 @@ class LhmClient:
         self._open = opener
 
     def _get(self, request: urllib.request.Request) -> bytes:
-        """The answer's body. A connection reset or a timeout is tried again (up to ATTEMPTS in all): on the
-        development PC something on the system reset 15 and timed out 1 of 80 plain loopback HTTP requests from Python
-        (standard library alone), and one such glitch should not show the sensors as OFFLINE."""
-        glitches = (ConnectionResetError, TimeoutError)
+        """The answer's body. A connection reset, or a timeout while the answer was being read, is tried again (up to
+        ATTEMPTS in all): on the development PC something on the system reset 15 and stalled 1 of 80 plain loopback
+        HTTP requests from Python (standard library alone), and one such glitch should not show the sensors as
+        OFFLINE. A timeout while connecting is not tried again: on Windows a connection to a closed port takes about
+        two seconds to fail, so LibreHardwareMonitor not running would cost three timeouts per reading."""
         for attempt in range(1, ATTEMPTS + 1):
             try:
                 with self._open(request, TIMEOUT) as response:
                     return response.read(MAX_BYTES + 1)
-            except (*glitches, urllib.error.URLError) as e:
-                transient = isinstance(e, glitches) or isinstance(getattr(e, "reason", None), glitches)
+            except (ConnectionResetError, TimeoutError, urllib.error.URLError) as e:
+                reason = getattr(e, "reason", None)
+                transient = isinstance(e, (ConnectionResetError, TimeoutError)) or isinstance(
+                    reason, ConnectionResetError
+                )
                 if not transient or isinstance(e, urllib.error.HTTPError) or attempt == ATTEMPTS:
                     raise
         raise AssertionError("unreachable")  # pragma: no cover

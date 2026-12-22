@@ -210,12 +210,11 @@ class Sequence:
         ConnectionResetError(10054, "reset"),
         urllib.error.URLError(ConnectionResetError(10054, "reset")),
         TimeoutError("timed out"),
-        urllib.error.URLError(TimeoutError("timed out")),
     ],
-    ids=["reset while reading", "reset while connecting", "timeout while reading", "timeout while connecting"],
+    ids=["reset while reading", "reset while connecting", "timeout while reading"],
 )
 def test_a_connection_reset_or_timeout_is_tried_again(reset):
-    """Something on the development PC resets or drops some loopback connections: tried again, twice at most."""
+    """Something on the development PC resets or stalls some loopback connections: tried again, twice at most."""
     opener = Sequence(reset, reset, Response(body()))
     assert LhmClient(8085, opener=opener).fetch() == TREE
     assert [r.full_url for r in opener.requests] == ["http://127.0.0.1:8085/data.json"] * 3
@@ -231,8 +230,13 @@ def test_three_resets_in_a_row_mean_offline():
 
 @pytest.mark.parametrize(
     "error",
-    [urllib.error.URLError(ConnectionRefusedError(10061, "refused")), http_error(401), http_error(500)],
-    ids=["refused", "password", "server error"],
+    [
+        urllib.error.URLError(ConnectionRefusedError(10061, "refused")),
+        urllib.error.URLError(TimeoutError("timed out")),
+        http_error(401),
+        http_error(500),
+    ],
+    ids=["refused", "timeout while connecting", "password", "server error"],
 )
 def test_other_failures_are_not_tried_again(error):
     opener = Sequence(error, Response(body()))
