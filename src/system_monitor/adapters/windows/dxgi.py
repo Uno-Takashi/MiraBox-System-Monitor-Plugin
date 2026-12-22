@@ -83,18 +83,35 @@ def _failed(hr: int) -> bool:
     return hr < 0
 
 
+DXGI_PREFIX = "dxgi:"
+LUID_PREFIX = "luid:"
+
+
 @dataclass(frozen=True)
 class DxgiAdapter:
     name: str
-    luid: Luid
+    luid: Luid  # changes at every start of Windows and after a driver reset: never saved
     vendor_id: int
     device_id: int
     dedicated_memory: int  # bytes
+    subsys_id: int = 0
+    revision: int = 0
+    ordinal: int = 0  # among adapters of the same model (two identical cards), in DXGI's order
 
     @property
     def id(self) -> str:
+        """The id a setting stores, stable across restarts: the PCI ids, and an ordinal for identical cards."""
+        base = f"{DXGI_PREFIX}{self.vendor_id:04X}:{self.device_id:04X}:{self.subsys_id:08X}:{self.revision:02X}"
+        return f"{base}:{self.ordinal}" if self.ordinal else base
+
+    @property
+    def luid_id(self) -> str:
+        """The id earlier builds stored ("luid:<high>_<low>"); still accepted while the LUID is the same."""
         high, low = self.luid
-        return f"luid:{high:08X}_{low:08X}"
+        return f"{LUID_PREFIX}{high:08X}_{low:08X}"
+
+    def matches(self, gpu_id: str) -> bool:
+        return gpu_id in (self.id, self.luid_id)
 
 
 def is_software(desc: DXGI_ADAPTER_DESC1) -> bool:
@@ -121,6 +138,7 @@ class Dxgi:
         if _failed(create(byref(IID_IDXGIFactory1), byref(factory))) or not factory.value:
             return []
         found: list[DxgiAdapter] = []
+        models: dict[tuple[int, int, int, int], int] = {}  # how many of each model came before (the ordinal)
         try:
             enum = _method(factory.value, _ENUM_ADAPTERS1, c_long, c_uint, POINTER(c_void_p))
             for index in range(self.max_adapters):
@@ -132,6 +150,9 @@ class Dxgi:
                     get_desc = _method(adapter.value, _GET_DESC1, c_long, POINTER(DXGI_ADAPTER_DESC1))
                     if _failed(get_desc(byref(desc))) or is_software(desc):
                         continue
+                    model = (desc.VendorId, desc.DeviceId, desc.SubSysId, desc.Revision)
+                    ordinal = models.get(model, 0)
+                    models[model] = ordinal + 1
                     found.append(
                         DxgiAdapter(
                             name=desc.Description.strip(),
@@ -139,6 +160,9 @@ class Dxgi:
                             vendor_id=desc.VendorId,
                             device_id=desc.DeviceId,
                             dedicated_memory=int(desc.DedicatedVideoMemory),
+                            subsys_id=desc.SubSysId,
+                            revision=desc.Revision,
+                            ordinal=ordinal,
                         )
                     )
                 finally:

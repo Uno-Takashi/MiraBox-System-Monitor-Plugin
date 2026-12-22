@@ -243,6 +243,8 @@ class AdapterDesc:
     luid: tuple[int, int]  # (high, low)
     flags: int = 0
     desc_status: int = 0
+    subsys: int = 0
+    revision: int = 0
 
 
 class FakeAdapter(ComObject):
@@ -257,6 +259,7 @@ class FakeAdapter(ComObject):
         d = out.contents
         d.Description = self.desc.name
         d.VendorId, d.DeviceId = self.desc.vendor, self.desc.device
+        d.SubSysId, d.Revision = self.desc.subsys, self.desc.revision
         d.DedicatedVideoMemory = self.desc.memory
         d.SharedSystemMemory = 64 << 30
         d.AdapterLuid.HighPart, d.AdapterLuid.LowPart = self.desc.luid

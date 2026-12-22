@@ -1,5 +1,7 @@
 """The Windows GPU gateway (adapters/windows/gpu.py): NVML for NVIDIA, DXGI + PDH + D3DKMT for the others."""
 
+from dataclasses import replace
+
 import pytest
 
 from system_monitor.adapters.nvidia.nvml import NvmlGpus
@@ -126,7 +128,7 @@ def test_dedicated_usage_sums_the_physical_parts():
 
 def test_lists_nvidia_first_then_the_others_by_memory():
     gpus = make(adapters=(IGPU, RTX, AMD))
-    assert gpus.gpus() == [NV_INFO, GpuInfo("luid:00000000_0002A000", AMD.name), GpuInfo(IGPU.id, IGPU.name)]
+    assert gpus.gpus() == [NV_INFO, GpuInfo("dxgi:1002:744C:00000000:00", AMD.name), GpuInfo(IGPU.id, IGPU.name)]
 
 
 def test_without_nvml_the_nvidia_adapter_is_listed_through_dxgi():
@@ -244,3 +246,17 @@ def test_default_parts_use_the_given_loaders():
     assert isinstance(gpus._d3dkmt, D3dkmt)
     assert gpus._counters.read()["dedicated"] == {"luid_0x00000000_0x0002A000_phys_0": 1.0}
     assert gpus._dxgi.adapters() == [] and gpus._d3dkmt.read() == {}
+
+
+def test_a_saved_gpu_is_found_again_after_windows_restarted():
+    """The LUID changes at every start of Windows: the saved dxgi: id finds the card under its new LUID, and an old
+    luid: id still works while the LUID is the same."""
+    before = make(adapters=(AMD,), values=counters())
+    saved = before.gpus()[-1].id
+    assert saved.startswith("dxgi:") and before.read(saved).gpu.id == saved
+    assert before.read(AMD.luid_id).gpu.name == AMD.name  # an id stored by an earlier build
+    rebooted = replace(AMD, luid=(0, 0x7777))
+    after = make(adapters=(rebooted,), values=counters())
+    assert after.read(saved).gpu == GpuInfo(saved, AMD.name)
+    with pytest.raises(NotFound):
+        after.read(AMD.luid_id)  # the old LUID is gone

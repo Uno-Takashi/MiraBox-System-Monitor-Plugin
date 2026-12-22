@@ -102,7 +102,7 @@ def test_the_vendor_neutral_path_reads_every_adapter():
 
     gpus = WindowsGpus(nvml=NoNvml())
     listed = gpus.gpus()
-    assert all(info.id.startswith("luid:") for info in listed)
+    assert all(info.id.startswith("dxgi:") for info in listed)  # stable ids, not the LUID of this boot
     for info in listed:
         gpus.read(info.id)
     time.sleep(1.0)

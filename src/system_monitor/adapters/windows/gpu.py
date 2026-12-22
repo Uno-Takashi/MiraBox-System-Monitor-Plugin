@@ -2,7 +2,9 @@
 
 - NVIDIA ("nvml:<uuid>"): NvmlGpus. When NVML gives the fan only in percent, D3DKMT's fan rpm is added, matched
   by vendor id when there is exactly one NVIDIA GPU (and one NVIDIA DXGI adapter); otherwise it is left out.
-- Others ("luid:<high>_<low>", in hex): the name, LUID and dedicated memory from DXGI; usage like Task Manager from
+- Others ("dxgi:<vendor>:<device>:<subsystem>:<revision>[:<ordinal>]", stable across restarts; the "luid:<high>_<low>"
+  ids of earlier builds are still accepted while the LUID is the same): the name, LUID and dedicated memory from
+  DXGI, the LUID matched afresh at every read (it changes at every start of Windows); usage like Task Manager from
   PDH "GPU Engine(*)\\Utilization Percentage" (per adapter, the instances of each engine type are summed and the
   busiest type counts); memory in use from "GPU Adapter Memory(*)\\Dedicated Usage"; temperature and fan rpm from
   D3DKMT. An NVIDIA adapter is listed this way too when NVML is not there.
@@ -25,10 +27,9 @@ from ...domain.samples import GpuInfo, GpuSample
 from ..nvidia.nvml import PREFIX as NVML_PREFIX
 from ..nvidia.nvml import NvmlGpus
 from .d3dkmt import AdapterPerf, D3dkmt, Luid, load_gdi32
-from .dxgi import VENDOR_NVIDIA, Dxgi, DxgiAdapter, load_dxgi
+from .dxgi import DXGI_PREFIX, LUID_PREFIX, VENDOR_NVIDIA, Dxgi, DxgiAdapter, load_dxgi
 from .pdh import Counter, CounterSet, load_pdh
 
-LUID_PREFIX = "luid:"
 GPU_COUNTERS = (
     Counter("engine", "\\GPU Engine(*)\\Utilization Percentage", rate=True, nocap=True),
     Counter("dedicated", "\\GPU Adapter Memory(*)\\Dedicated Usage"),
@@ -129,7 +130,7 @@ class WindowsGpus:
         nvidia = self._nvidia()
         if gpu_id.startswith(NVML_PREFIX) or (not gpu_id and nvidia):
             return self._read_nvidia(gpu_id, nvidia)
-        if gpu_id and not gpu_id.startswith(LUID_PREFIX):
+        if gpu_id and not gpu_id.startswith((DXGI_PREFIX, LUID_PREFIX)):
             raise NotFound(f"GPU {gpu_id} is not there")
         others = self._others(nvidia)
         adapter = self._find(others, gpu_id)
@@ -145,7 +146,7 @@ class WindowsGpus:
     def _find(adapters: list[DxgiAdapter], gpu_id: str) -> DxgiAdapter | None:
         if not gpu_id:
             return adapters[0] if adapters else None
-        return next((a for a in adapters if a.id == gpu_id), None)
+        return next((a for a in adapters if a.matches(gpu_id)), None)
 
     def _read_nvidia(self, gpu_id: str, nvidia: list[GpuInfo]) -> GpuSample:
         sample = self._nvml.read(gpu_id)

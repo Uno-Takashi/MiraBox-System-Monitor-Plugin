@@ -85,7 +85,24 @@ def test_the_library_is_loaded_once():
 
 
 def test_ids_and_guids():
-    assert DxgiAdapter("x", (0, 0x15F14), 1, 2, 3).id == "luid:00000000_00015F14"
-    assert DxgiAdapter("x", (0xFFFFFFFF, 1), 1, 2, 3).id == "luid:FFFFFFFF_00000001"
+    """The saved id is the PCI identity (stable across restarts); the LUID id of earlier builds still matches."""
+    rtx = DxgiAdapter("x", (0, 0x15F14), 0x10DE, 0x2684, 3, subsys_id=0x51001462, revision=0xA1)
+    assert rtx.id == "dxgi:10DE:2684:51001462:A1"
+    assert rtx.luid_id == "luid:00000000_00015F14"
+    assert rtx.matches(rtx.id) and rtx.matches("luid:00000000_00015F14") and not rtx.matches("luid:00000000_00000001")
+    assert DxgiAdapter("x", (0xFFFFFFFF, 1), 1, 2, 3).luid_id == "luid:FFFFFFFF_00000001"
+    assert DxgiAdapter("x", (0, 1), 1, 2, 3, ordinal=1).id == "dxgi:0001:0002:00000000:00:1"
     text = "770aae78-f26f-4dba-a829-253c83d1b387"
     assert bytes(GUID.parse(text)) == uuid.UUID(text).bytes_le
+
+
+def test_identical_cards_get_ordinals_in_dxgi_order():
+    first = AdapterDesc("Radeon", 0x1002, 0x744C, 1 << 30, (0, 0x100), subsys=0x0E3A1002, revision=0xC8)
+    second = AdapterDesc("Radeon", 0x1002, 0x744C, 1 << 30, (0, 0x200), subsys=0x0E3A1002, revision=0xC8)
+    other = AdapterDesc("Radeon", 0x1002, 0x744C, 1 << 30, (0, 0x300), subsys=0x12345678, revision=0xC8)
+    dxgi, _, _ = setup(first, other, second)
+    assert [a.id for a in dxgi.adapters()] == [
+        "dxgi:1002:744C:0E3A1002:C8",
+        "dxgi:1002:744C:12345678:C8",
+        "dxgi:1002:744C:0E3A1002:C8:1",
+    ]
