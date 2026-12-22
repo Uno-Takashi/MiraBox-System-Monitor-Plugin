@@ -1,0 +1,93 @@
+{
+  "name": "MiraBox-System-Monitor-Plugin",
+  // A general-purpose Ubuntu image; every tool comes from a feature.
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu26.04",
+
+  // Bind the host's ~/.claude and ~/.config/gh so Claude Code and gh stay signed in across rebuilds.
+  // A bind source that does not exist breaks the mount, so create them before the first start.
+  "initializeCommand": "mkdir -p \"${localEnv:HOME}/.claude\" \"${localEnv:HOME}/.config/gh\"",
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=/home/vscode/.claude,type=bind,consistency=cached",
+    "source=${localEnv:HOME}/.config/gh,target=/home/vscode/.config/gh,type=bind,consistency=cached",
+    // Keep uv's cache between rebuilds.
+    "source=system-monitor-uv-cache,target=/home/vscode/.cache/uv,type=volume"
+  ],
+
+  // Features are pinned by major version; devcontainer-lock.json records the resolved versions and
+  // Dependabot (devcontainers) proposes updates.
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": false,
+      "installOhMyZsh": false,
+      "upgradePackages": false,
+      "username": "vscode"
+    },
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Node.js only for Claude Code (installed with npm).
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "lts"
+    },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
+    // uv manages Python itself (.python-version) and the dependencies (uv.lock).
+    "ghcr.io/va-h/devcontainers-features/uv:1": {
+      "version": "latest"
+    },
+    // The host's Claude settings run commands through rtk.
+    "ghcr.io/jsburckhardt/devcontainer-features/rtk:1": {}
+  },
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/git",
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/devcontainers/features/github-cli",
+    "ghcr.io/va-h/devcontainers-features/uv",
+    "ghcr.io/jsburckhardt/devcontainer-features/rtk",
+    "ghcr.io/anthropics/devcontainer-features/claude-code"
+  ],
+
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "waitFor": "postCreateCommand",
+
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    // The uv cache volume and the workspace are different file systems: no hard links.
+    "UV_LINK_MODE": "copy",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    // A container sees no GPU, no sensors and only virtual drives and adapters: the plugin and the command line
+    // show the simulated PC here. Unset it (or set it to 0) to read the container itself, or use a host terminal
+    // (the Windows Python, see docs/development.md) to read the real PC.
+    "SYSTEM_MONITOR_SIMULATOR": "1"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "anthropic.claude-code",
+        "GitHub.vscode-github-actions",
+        "GitHub.vscode-pull-request-github",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "yzhang.markdown-all-in-one",
+        "editorconfig.editorconfig"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python",
+        "python.terminal.activateEnvironment": true,
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": ["-q"],
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true
+        },
+        "files.eol": "\n"
+      }
+    }
+  }
+}

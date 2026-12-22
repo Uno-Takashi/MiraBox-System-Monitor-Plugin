@@ -1,0 +1,43 @@
+name: Bug report or hardware report
+description: Something does not work, or you tried the plugin on hardware or a system not marked as tested.
+labels: [bug]
+body:
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: CPU, GPU (and driver version), the drives involved, the motherboard or Mac model.
+      placeholder: Core i9-14900KF, GeForce RTX 4090 (driver 621.40), NVMe SSD + SATA HDD, ASUS PRIME Z790-P
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System, MiraBox Stream Dock device and software version, monitoring app
+      description: For fans and temperatures on Windows, the LibreHardwareMonitor version (or "none").
+      placeholder: Windows 11, N4 Pro, Stream Dock 3.10.206, LibreHardwareMonitor 0.9.6
+    validations:
+      required: true
+  - type: dropdown
+    id: action
+    attributes:
+      label: Action
+      multiple: true
+      options: [CPU, GPU, Memory, Disk, Network, Sensors, the command line]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you saw (which metric, on a key or a knob).
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log and status
+      description: >-
+        The end of the plugin's logs/plugin.log (Windows:
+        %APPDATA%\HotSpot\StreamDock\plugins\com.unotakashi.systemmonitor.sdPlugin\logs\plugin.log), and the output
+        of `system-monitor status` and `system-monitor list`. They hold no passwords, but check them for names you
+        would rather not share (drive labels, network adapters).
+      render: text

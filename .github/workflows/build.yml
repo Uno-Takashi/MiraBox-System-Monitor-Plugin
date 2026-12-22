@@ -1,0 +1,119 @@
+name: Build
+
+# Builds the release files on each system (PyInstaller does not cross-compile) and assembles them:
+# - the MiraBox Stream Dock plugin zip, with the Windows exe and the macOS binary
+# - the command line for Windows, macOS and Linux (MiraBox Stream Dock has no Linux version)
+# Called by ci.yml (every push) and release.yml (tags).
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: A release tag such as v0.1.0; when given, the packages check it against the version.
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  binaries:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x86_64
+            plugin: true
+            exe_suffix: .exe
+          - os: macos-latest
+            platform: macos-arm64
+            plugin: true
+            exe_suffix: ""
+          - os: ubuntu-latest
+            platform: linux-x86_64
+            plugin: false   # Stream Dock has no Linux version: the command line only
+            exe_suffix: ""
+    env:
+      TAG_ARG: ${{ inputs.tag != '' && format('--check-tag {0}', inputs.tag) || '' }}
+      EXE_SUFFIX: ${{ matrix.exe_suffix }}
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Tests on this system
+        if: runner.os != 'Linux'   # the CI test job already ran them on Linux
+        run: uv run pytest -q -p no:cacheprovider
+      - name: Build the plugin binary
+        if: matrix.plugin
+        run: uv run pyinstaller --noconfirm main.spec
+      - name: End-to-end test of the plugin binary (simulated PC, then the real PC read only)
+        if: matrix.plugin
+        run: uv run python scripts/exe_smoke.py
+      - name: Build the command line
+        run: uv run pyinstaller --noconfirm cli.spec
+      - name: Smoke test of the command line (simulated PCs, then the real PC read only)
+        run: uv run python scripts/cli_smoke.py
+      - name: Full licence texts of everything the binaries bundle (fails if one has none)
+        shell: bash
+        env:
+          PLUGIN_BUILD: ${{ matrix.plugin && '--build build/main' || '' }}
+        run: uv run python scripts/licenses.py --platform "$PLATFORM" --build build/cli $PLUGIN_BUILD --out "dist/THIRD_PARTY_LICENSES-$PLATFORM.txt"
+      - name: Package the command line
+        shell: bash
+        run: uv run python scripts/package.py cli --binary "dist/system-monitor${EXE_SUFFIX}" --platform "$PLATFORM" --licenses "dist/THIRD_PARTY_LICENSES-$PLATFORM.txt" $TAG_ARG
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: build-${{ matrix.platform }}
+          path: |
+            dist/SystemMonitor.exe
+            dist/SystemMonitor
+            dist/system-monitor-*.zip
+            dist/system-monitor-*.tar.gz
+            dist/THIRD_PARTY_LICENSES-*.txt
+          if-no-files-found: error
+
+  package:
+    name: Package
+    needs: binaries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG_ARG: ${{ inputs.tag != '' && format('--check-tag {0}', inputs.tag) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: build-*
+          path: dist
+          merge-multiple: true
+      - name: The plugin zip (Windows exe + macOS binary)
+        run: >-
+          uv run --no-project python scripts/package.py plugin --win dist/SystemMonitor.exe --mac dist/SystemMonitor
+          --licenses dist/THIRD_PARTY_LICENSES-windows-x86_64.txt --licenses dist/THIRD_PARTY_LICENSES-macos-arm64.txt
+          --require-all $TAG_ARG
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum com.unotakashi.systemmonitor.sdPlugin.zip system-monitor-*.zip system-monitor-*.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-files
+          path: |
+            dist/com.unotakashi.systemmonitor.sdPlugin.zip
+            dist/system-monitor-*.zip
+            dist/system-monitor-*.tar.gz
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
