@@ -6,7 +6,7 @@ from system_monitor.adapters.render import Picture
 from system_monitor.adapters.streamdock import presenter
 from system_monitor.adapters.streamdock.settings import ActionSettings
 from system_monitor.application.monitor import MISSING, SourceView
-from system_monitor.domain.metrics import FAN_RPM, METRICS, metric
+from system_monitor.domain.metrics import METRICS, metric
 from system_monitor.domain.samples import (
     AdapterInfo,
     CpuSample,
@@ -50,7 +50,7 @@ def show(action, state, **settings):
 def test_waiting_nothing_read_yet():
     assert show("cpu", SourceView()) == Picture("CPU", "--", "%", "", "USAGE")
     assert show("network", SourceView(), metric="network.up", bits=False) == Picture("Network", "--", "MB/s", "", "UP")
-    assert show("sensors", SourceView()) == Picture("Sensor", "--", "rpm", "", "")
+    assert show("sensors", SourceView()) == Picture("Sensor", "--", "", "", "")  # fan or temperature: not known yet
     assert show("cpu", SourceView(), metric="cpu.temperature") == Picture("CPU", "--", "\u00b0C", "", "TEMP")
 
 
@@ -243,7 +243,7 @@ def test_shown_metric():
     m = presenter.shown_metric("sensors", S(metric=BOARD.id), SNAPSHOT)
     assert (m.id, m.name, m.kind) == ("sensor:" + BOARD.id, "Motherboard", "temperature")
     m = presenter.shown_metric("sensors", S(metric="gone"), SNAPSHOT)
-    assert (m.id, m.source, m.caption, m.kind) == ("sensor:gone", "sensors", "", FAN_RPM)
+    assert (m.id, m.source, m.caption, m.kind) == ("sensor:gone", "sensors", "", "")
     assert presenter.shown_metric("sensors", S(), cpu()).id == "sensor:"  # not a snapshot (yet)
 
 
@@ -328,7 +328,10 @@ def test_read_unit_for_every_metric(metric_id, unit):
 
 def test_read_unit_follows_the_settings_and_the_sensor_kind():
     assert presenter.read_unit(METRICS["network.down"], S(bits=False)) == "MB/s"
-    assert presenter.read_unit(presenter.shown_metric("sensors", S()), S()) == "rpm"
+    assert presenter.read_unit(presenter.shown_metric("sensors", S()), S()) == ""
+    fan = presenter.shown_metric("sensors", S(metric=SNAPSHOT.ordered()[0].id), SNAPSHOT)
+    assert presenter.read_unit(fan, S()) == "rpm"
+    assert presenter.read_unit(presenter.shown_metric("sensors", S(metric=BOARD.id), SNAPSHOT), S()) == "\u00b0C"
     temperature = presenter.shown_metric("sensors", S(metric=BOARD.id), SNAPSHOT)
     assert presenter.read_unit(temperature, S()) == "\u00b0C"
     assert presenter.read_unit(metric("cpu", "cpu.temperature"), S()) == "\u00b0C"
@@ -338,3 +341,11 @@ def test_the_used_memory_in_gb_before_and_after_the_first_reading():
     assert show("memory", SourceView(), metric="memory.used_bytes").unit == "GB"  # not "-- B"
     p = show("memory", ok(MemorySample(128 * GB, 56 * GB, 43.75)), metric="memory.used_bytes")
     assert (p.value, p.unit, p.sub, p.level) == ("56.0", "GB", "44 % of 128 GB", 43.75)
+
+
+def test_a_view_of_the_previous_source_waits_for_the_new_one():
+    """The metric just changed (cpu.usage -> cpu.temperature) while a CPU sample was on its way: no error, "--"."""
+    from system_monitor.domain.samples import CpuSample
+
+    old = SourceView("ok", CpuSample(usage=10.0), (CpuSample(usage=10.0),))
+    assert show("cpu", old, metric="cpu.temperature") == Picture("CPU", "--", "\u00b0C", "", "TEMP")

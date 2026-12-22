@@ -421,6 +421,7 @@ def test_describe_answers_at_once(rig):
                 {"id": "cpu.temperature", "name": "Temperature", "levels": [85.0, 95.0]},
             ],
             "instanceLabel": "",
+            "sensorLevels": [80.0, 90.0],
         }
     }  # the CPU has no instances: no list follows
 

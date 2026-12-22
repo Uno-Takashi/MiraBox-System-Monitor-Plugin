@@ -61,9 +61,9 @@
   </div>
   <div class="row levels" id="levels-row" hidden>
     <label for="level-high">Warn at</label>
-    <input type="number" id="level-high" step="any" />
+    <input type="text" id="level-high" inputmode="decimal" title="A number, empty for the default, or off" />
     <span>critical at</span>
-    <input type="number" id="level-critical" step="any" />
+    <input type="text" id="level-critical" inputmode="decimal" title="A number, empty for the default" />
   </div>
   <div data-for="cpu sensors" data-platform="windows">
     <div class="row">
@@ -80,6 +80,7 @@
   </div>
   <div class="help">
     <p data-controller="Keypad">Key: press for the next metric (it starts again after the last).</p>
+    <p>Warning levels: leave a box empty for the default; type "off" in the first to turn warnings off.</p>
     <p data-controller="Knob">Knob: turn for the next or previous metric (it stops at the first and the last);
       press to switch between the history graph and the bar.</p>
     <p data-for="cpu sensors" data-platform="windows">Board fans and the CPU temperature need administrator rights

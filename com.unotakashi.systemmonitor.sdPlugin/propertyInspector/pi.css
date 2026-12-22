@@ -47,7 +47,8 @@ button {
 button:hover {
   background: #474747;
 }
-input[type="number"] {
+input[type="number"],
+input[type="text"] {
   flex: 1;
   min-height: 24px;
   padding: 2px 6px;

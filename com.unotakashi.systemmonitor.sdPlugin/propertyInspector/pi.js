@@ -4,9 +4,10 @@
 // show only for those actions, data-platform="windows" only on that system, data-controller only on a key or knob.
 // The lists come from the plugin:
 //   sendToPlugin {"request": "describe"} -> sendToPropertyInspector {"describe": {"action", "platform", "metrics":
-//     [{"id", "name", "levels": [high, critical] | null}], "instanceLabel"}}
+//     [{"id", "name", "levels": [high, critical] | null}], "instanceLabel", "sensorLevels": [high, critical]}}
 //   and then {"instances": [{"id", "name", "kind"}], "error": null | "why"} (GPUs, drives, adapters or sensors)
-// Warning levels are saved per metric: settings.levels[metric] = {"high": "85", "critical": "95"} ("" = default).
+// Warning levels are saved per metric: settings.levels[metric] = {"high": "85", "critical": "95"} ("" = default,
+// "off" in the first box = no warnings).
 "use strict";
 
 let socket = null;
@@ -40,9 +41,17 @@ function fillSelect(select, fixed, items, saved) {
   if (saved && !known) option(select, saved, items === null ? "Saved choice" : "Saved choice (not found)");
 }
 
+// The metric the warning levels apply to: one of the action's metrics, or for the sensors action the chosen
+// temperature sensor ("sensor:<id>"; fans have no warnings).
 function currentMetric() {
-  if (kind() === "sensors" || !info) return null;
+  if (!info) return null;
   const id = settings.metric || "";
+  if (kind() === "sensors") {
+    const sensors = instances || [];
+    const sensor = sensors.find((s) => s.id === id) || (id ? null : sensors.find((s) => s.kind === "fan"));
+    if (!sensor || sensor.kind !== "temperature") return null;
+    return { id: "sensor:" + sensor.id, levels: info.sensorLevels || null };
+  }
   return info.metrics.find((m) => m.id === id) || info.metrics[0] || null;
 }
 

@@ -7,6 +7,7 @@ from ...domain import values as v
 from ...domain.metrics import (
     FAN_RPM,
     METRICS,
+    TEMPERATURE,
     Metric,
     Reading,
     badge,
@@ -58,7 +59,7 @@ def shown_metric(action: str, settings: ActionSettings, sample: object | None = 
         sensor = sample.find(settings.metric)
         if sensor is not None:
             return sensor_metric(sensor)
-    return Metric(f"sensor:{settings.metric}", "sensors", "sensors", "Sensor", "", FAN_RPM)
+    return Metric(f"sensor:{settings.metric}", "sensors", "sensors", "Sensor", "", "")  # kind unknown until read
 
 
 def _reading(action: str, m: Metric, sample: object, settings: ActionSettings) -> tuple[Reading, SensorInfo | None]:
@@ -110,7 +111,11 @@ def picture(action: str, settings: ActionSettings, view: SourceView) -> Picture:
         if view.status == OFFLINE:
             return Picture(label, v.NONE, unit, "", view.reason or "OFFLINE", "offline", dim=True, **common)
         return Picture(label, v.NONE, unit, "", m.caption, **common)
-    reading, sensor = _reading(action, m, view.sample, settings)
+    try:
+        reading, sensor = _reading(action, m, view.sample, settings)
+    except (AssertionError, AttributeError, KeyError, TypeError):
+        # a view of the source this action showed a moment ago (its metric just changed): wait for the new one
+        return Picture(_label(action, m, None, None, settings), v.NONE, read_unit(m, settings), "", m.caption, **common)
     label = _label(action, m, view.sample, sensor, settings)
     history = _history(action, m, view, settings)
     if m.source == "sensors" and sensor is None:
@@ -135,7 +140,7 @@ def picture(action: str, settings: ActionSettings, view: SourceView) -> Picture:
 def read_unit(m: Metric, settings: ActionSettings) -> str:
     """The unit shown beside "--" before the first reading."""
     if m.source == "sensors":
-        return "rpm" if m.kind == FAN_RPM else v.DEGREES
+        return "rpm" if m.kind == FAN_RPM else v.DEGREES if m.kind == TEMPERATURE else ""
     return read(m, _EMPTY[m.source], settings.options()).unit
 
 

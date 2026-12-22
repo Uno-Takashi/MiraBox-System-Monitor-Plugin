@@ -18,7 +18,7 @@ import threading
 
 from ....application.monitor import SamplerRegistry, SourceView, Subscription
 from ....application.use_cases import Choice
-from ....domain.metrics import ACTION_METRICS, step
+from ....domain.metrics import ACTION_METRICS, SENSOR_TEMPERATURE_LEVELS, step
 from ....domain.samples import SensorSnapshot
 from ...render import data_url, draw_key, draw_knob
 from .. import presenter
@@ -158,6 +158,7 @@ class MetricAction(Action):
             "platform": self.registry.machine.platform,
             "metrics": metrics,
             "instanceLabel": INSTANCE_LABELS.get(self.kind, ""),
+            "sensorLevels": SENSOR_TEMPERATURE_LEVELS,
         }
 
     def on_send_to_plugin(self, payload: dict) -> None:
