@@ -35,7 +35,7 @@ def is_virtual_adapter(name: str) -> bool:
 class PsutilNetwork:
     """`hardware(name)`: the platform's answer to "is this a hardware adapter?" (Windows: GetIfTable2), True, False
     or None (unknown: the name filter decides). Without it, only the name filter decides; it cannot know virtual
-    adapters with ordinary names (a VPN tunnel named after its peer, OpenVPN's "Ethernet 2")."""
+    adapters with ordinary names (a VPN tunnel named after its peer)."""
 
     def __init__(
         self,

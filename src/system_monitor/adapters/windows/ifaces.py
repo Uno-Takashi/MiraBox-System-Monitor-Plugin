@@ -1,7 +1,9 @@
 """Which network adapters are hardware, from iphlpapi's `GetIfTable2` (read only).
 
 "All adapters" must count only physical adapters, or traffic through a virtual one is counted twice (Hyper-V and WSL
-switches, VPN tunnels such as WireGuard named after the tunnel, OpenVPN's TAP adapter called "Ethernet 2", ZeroTier).
+switches, and VPN adapters, which can have any name). The switches and loopback were seen as not hardware on the
+developer's PC; that VPN adapters (WireGuard, OpenVPN's TAP, ZeroTier) are reported as not hardware is expected but
+not verified (no VPN there). A USB device's network adapter (Apple Mobile Device Ethernet) is hardware, and counted.
 A name filter cannot know those names; Windows can: each `MIB_IF_ROW2` carries `InterfaceAndOperStatusFlags`, whose
 lowest bit is `HardwareInterface`. psutil names adapters by the row's `Alias`, so the flag is looked up by alias.
 Adapters Windows does not report, or a failing call, give None and the name filter decides (`PsutilNetwork`).

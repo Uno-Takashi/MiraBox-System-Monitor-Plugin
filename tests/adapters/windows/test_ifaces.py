@@ -47,8 +47,11 @@ class Clock:
         return self.now
 
 
-# The developer's PC: wired and Wi-Fi are hardware; WSL's and Hyper-V's switches, loopback, a WireGuard tunnel named
-# after its peer and OpenVPN's TAP adapter ("Ethernet 2") are not. A filter row shares nothing with its adapter.
+# Illustrative rows, not a recording: wired and Wi-Fi are hardware; WSL's and Hyper-V's switches and loopback are not
+# (as read on the developer's PC); "office" (a WireGuard tunnel named after its peer) and "Ethernet 2" (an OpenVPN TAP
+# adapter) stand for VPN adapters, assumed to be reported as not hardware (not verified: the developer's PC has no
+# VPN; its "イーサネット 2" is Apple Mobile Device Ethernet, which Windows does mark as hardware). A filter row shares
+# nothing with its adapter.
 ROWS = [
     ("イーサネット", 0x01 | 0x04),
     ("Wi-Fi", 0x01),
