@@ -148,5 +148,7 @@ def test_every_dxgi_adapter_has_a_pci_address():
 
     addresses = D3dkmt().addresses()  # adapters not on PCI (0xFFFFFFFF) are left out
     adapters = Dxgi().adapters()
-    assert adapters and all(a.luid in addresses for a in adapters), (adapters, addresses)
+    if not adapters:  # a hosted CI runner has no hardware GPU: nothing to check there
+        pytest.skip("no hardware adapter listed by DXGI on this machine")
+    assert all(a.luid in addresses for a in adapters), (adapters, addresses)
     assert all(0 <= bus < 256 and 0 <= dev < 32 and 0 <= fn < 8 for bus, dev, fn in addresses.values())
