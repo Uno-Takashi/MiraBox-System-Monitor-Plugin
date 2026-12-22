@@ -10,7 +10,9 @@ nothing is changed outside Stream Dock's plugins folder.
 
 ## What you need
 
-- A Mac with Apple silicon (M1 or later; the planned build is arm64 only), macOS 15 or later
+- A Mac with Apple silicon (M1 or later; the build is arm64 only) with macOS 11 or later, the plugin's minimum
+  (the manifest's `MinimumVersion`); the research behind the macOS sources looked at macOS 15, 26 and 27, so a
+  report from an older macOS is especially useful
 - For part 2: MiraBox Stream Dock for macOS and an N4 Pro (keys alone are enough for most steps)
 - For part 1: Terminal, and either `uv` (`brew install uv`) or Python 3.12 from python.org
 

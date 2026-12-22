@@ -54,6 +54,21 @@ least one such control is visible.
 Polling budget: no quota (local). Measured load of a 1 s poll of everything: 0.3 % of one CPU core, 52 MB.
 Refresh interval as a setting (0.5 / 1 / 2 / 5 s), 1 s by default.
 
+### As implemented (differences from this plan)
+
+- **Network** has two metrics, download and upload; each shows the other direction on its second line. There is
+  no "both (two rows)" metric (the chosen layout B has one value and its graph).
+- **Polling**: every source is read at the action's refresh (0.5 / 1 / 2 / 5 s, 1 s by default; the fastest of the
+  keys and knobs that share a source), not at fixed per-family intervals. The drive temperature query is cached for
+  30 s inside the Windows adapter, the volume list for 10 s, the hardware-adapter table for 10 s.
+- **LibreHardwareMonitor**: polled at the action's refresh with a 1.5 s timeout; a connection reset or a stalled
+  answer is tried again (three attempts), a connect timeout is not, and redirects are never followed.
+- **GPU ids**: NVIDIA GPUs are saved as `nvml:<uuid>`, others as stable `dxgi:<vendor>:<device>:<subsystem>:<revision>`
+  ids (LUIDs change at every start of Windows).
+- **CPU usage** (time-based) is computed from `psutil.cpu_times` kept in the gateway (psutil's own `cpu_percent`
+  keeps its state per thread, and every reading runs on a new thread).
+- **"All adapters"** on Windows are the adapters `GetIfTable2` marks as hardware; the name filter is the fallback.
+
 ## Feedback
 
 - Nothing read yet: `--`.

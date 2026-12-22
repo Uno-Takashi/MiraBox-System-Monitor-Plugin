@@ -160,7 +160,8 @@ From WSL, run these with the Windows `uv.exe` in a Windows clone (for example
 reader are imported lazily, so both specs bundle every module of `LAZY_ADAPTERS` (read from the source tree) as
 hidden imports, plus `pynvml` (not on macOS) and Pillow's font module (plugin only). `exe_smoke.py` and
 `cli_smoke.py` also read the real computer (read only), which proves the frozen binaries load their native
-bindings. `scripts/licenses.py` reads what PyInstaller bundled from its tables of contents and writes the exact
+bindings; `exe_smoke.py` runs two busy loops meanwhile and checks, through the readings the plugin logs with
+`SYSTEM_MONITOR_TRACE=1`, that the CPU usage and the busiest core are plausible. `scripts/licenses.py` reads what PyInstaller bundled from its tables of contents and writes the exact
 version and full licence text of each part; it fails when anything has none. Nothing bundled carries a source
 obligation, so releases attach no source packages.
 

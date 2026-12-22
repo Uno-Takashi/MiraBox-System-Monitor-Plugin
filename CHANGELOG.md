@@ -38,5 +38,7 @@ The first version. The release replaces "Unreleased" with the date.
 - The Python library `system_monitor` (`open_machine`, `snapshot`, `read`, `METRICS`).
 - A simulated PC (`SYSTEM_MONITOR_SIMULATOR=1`, `busy` or `minimal`) for the tests, the dev container and trying the
   plugin without the real sources.
+- `SYSTEM_MONITOR_TRACE=1` logs every reading to the plugin's log (a diagnostic; the binary's smoke test checks real
+  CPU readings with it).
 - Release files built by CI on Windows, macOS and Linux: the plugin zip (both binaries), the command line archives,
   the full licence texts of everything bundled, checksums and build provenance.

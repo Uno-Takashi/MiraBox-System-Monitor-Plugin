@@ -31,13 +31,15 @@ NVIDIA, Microsoft or Apple.
   other GPUs through Windows' own counters (usage, memory, temperature and fan where the driver reports them).
 - **Disks**: used and free space of any drive, its activity, read and write rates, and its temperature (NVMe and
   SATA, read without administrator rights).
-- **Network**: download and upload of one adapter or all physical adapters together (virtual switches such as WSL's
-  and Hyper-V's left out), in Mb/s or MB/s.
+- **Network**: download and upload of one adapter or all physical adapters together, in Mb/s or MB/s. On Windows
+  "all adapters" are the ones Windows marks as hardware, so virtual switches (WSL, Hyper-V) and VPN adapters are
+  left out; elsewhere a name filter decides, which cannot recognise every VPN adapter.
 - **Fans and the CPU temperature**: on macOS from the SMC; on Windows they need a kernel driver, so the plugin
   reads them from [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) when you run
   it yourself and turn the option on (see [below](#fans-and-the-cpu-temperature-on-windows)).
 - One reader per source, however many keys show it, and only while one is visible: about 0.3 % of one CPU core at
-  the default refresh of one second (measured on Windows).
+  the default refresh of one second (the figure of the feasibility probe on the development PC, an i9-14900KF on
+  Windows 11, reading everything once a second; not measured on other machines).
 
 ### Knob
 
@@ -201,7 +203,7 @@ $ system-monitor status --json --lhm
 
 | Command | What it does |
 |---|---|
-| `system-monitor status [--json] [--volume ID] [--gpu ID] [--adapter ID] [--interval S] [--lhm] [--lhm-port N]` | every metric with its value, or why it is missing |
+| `system-monitor status [--json] [--volume ID] [--gpu ID] [--adapter ID] [--interval S] [--lhm] [--lhm-port N]` | every metric with its value, or why it is missing (`--interval`: seconds between the two readings, more than 0 and at most 15; default 1) |
 | `system-monitor list [--json] [--lhm] [--lhm-port N]` | the GPUs, volumes, network adapters and sensors, with the ids the settings use |
 | `system-monitor --simulator [1\|busy\|minimal] ...` | the same on a simulated PC (also `SYSTEM_MONITOR_SIMULATOR=1`; `0`, `false`, `no` or `off` mean this computer; any other value is refused) |
 | `system-monitor --version` | the version |
@@ -233,6 +235,8 @@ print(s.errors)  # {'sensors': NoAccess(...)} without LibreHardwareMonitor
 - The CPU usage differs from Task Manager: choose "Like Task Manager" in the settings (the default on Windows).
 - A GPU shows `NO SENSOR` for its fan or temperature: the driver does not report it to Windows.
 - Run `system-monitor status` to see every value and where it comes from.
+- To log every reading the plugin takes, start Stream Dock with the environment variable `SYSTEM_MONITOR_TRACE=1`
+  (the readings go to the plugin's log; leave it off normally).
 
 ## Development
 
