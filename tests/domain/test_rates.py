@@ -1,6 +1,6 @@
 """Rates from cumulative counters."""
 
-from system_monitor.domain.rates import MAX_GAP, RateMeter
+from system_monitor.domain.rates import MAX_GAP, MIN_GAP, RateMeter
 
 
 def test_the_first_reading_gives_no_rate():
@@ -58,3 +58,11 @@ def test_a_long_gap_restarts_the_meter():
     assert meter.rate("x", 10_000, 1.0 + MAX_GAP + 1) is None  # not the average over the pause
     assert meter.rate("x", 10_200, 3.0 + MAX_GAP) == 200.0  # and from there on as before
     assert RateMeter(max_gap=1.0).rate("y", 0, 0.0) is None
+
+
+def test_a_reading_sooner_than_min_gap_keeps_the_older_base():
+    meter = RateMeter()
+    meter.rate("x", 0, 0.0)
+    assert meter.rate("x", 7, 0.005) is None  # a few milliseconds: noise, the base stays
+    assert meter.rate("x", 1000, 1.0) == 1000.0  # measured from t=0
+    assert MIN_GAP == 0.1

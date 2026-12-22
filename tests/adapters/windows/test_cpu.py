@@ -41,7 +41,7 @@ def pdh() -> FakePdh:
 
 def make(fake: FakePdh) -> tuple[WindowsCpu, Clock]:
     clock = Clock()
-    return WindowsCpu(counters=CounterSet(CPU_COUNTERS, lambda: fake, clock), ps=FakePsutil()), clock
+    return WindowsCpu(counters=CounterSet(CPU_COUNTERS, lambda: fake, clock), ps=FakePsutil(), clock=clock), clock
 
 
 def test_utility_and_clock_from_pdh():
@@ -79,8 +79,10 @@ def test_psutil_values_survive_a_failing_pdh():
     def no_pdh():
         raise OSError("pdh.dll")
 
-    cpu = WindowsCpu(ps=FakePsutil(), pdh_loader=no_pdh)
+    clock = Clock()
+    cpu = WindowsCpu(ps=FakePsutil(), pdh_loader=no_pdh, clock=clock)
     cpu.read()
+    clock.advance(1)
     sample = cpu.read()
     assert sample.usage == pytest.approx(52.85) and sample.utility is None and sample.clock_mhz is None
 

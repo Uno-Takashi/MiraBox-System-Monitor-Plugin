@@ -8,6 +8,7 @@ PDH fails, psutil's values still come back, with no utility or clock.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -32,9 +33,10 @@ class WindowsCpu:
         counters: CounterSet | None = None,
         ps: Any = None,
         pdh_loader: Callable[[], Any] = load_pdh,
+        clock: Callable[[], float] = time.monotonic,
     ):
-        self._base = base if base is not None else PsutilCpu(ps, use_freq=False)
-        self._counters = counters if counters is not None else CounterSet(CPU_COUNTERS, pdh_loader)
+        self._base = base if base is not None else PsutilCpu(ps, use_freq=False, clock=clock)
+        self._counters = counters if counters is not None else CounterSet(CPU_COUNTERS, pdh_loader, clock)
 
     def read(self) -> CpuSample:
         sample = self._base.read()

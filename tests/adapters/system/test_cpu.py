@@ -161,7 +161,9 @@ class ThreadKeyedPsutil:
 def test_readings_from_the_samplers_new_threads_see_the_real_usage():
     """Every sampler read runs on a new thread (start_thread). Before the fix the gateway used psutil.cpu_percent,
     whose previous times are per thread: every reading was about 0 %. Now the times are compared here."""
-    gateway = PsutilCpu(ThreadKeyedPsutil())
+    gateway = PsutilCpu(
+        ThreadKeyedPsutil(), clock=Clock()
+    )  # a second between readings (the reads themselves are quick)
     done = threading.Event()
     views = []
 
@@ -190,3 +192,27 @@ def test_readings_from_the_samplers_new_threads_see_the_real_usage():
     usage = [s.usage for s in sampler.view().history if s.usage is not None]
     assert usage and all(u == pytest.approx(30.0) for u in usage)
     assert all(s.core_max == pytest.approx(30.0) for s in sampler.view().history if s.usage is not None)
+
+
+def test_a_reading_right_after_the_previous_keeps_the_older_base():
+    """A few milliseconds of CPU time give 0 % or quantised noise (the sampler reads again at once after a dropped
+    read): None, and the next reading is measured from the older base."""
+    now = [0.0]
+    ps = FakePsutil([win(0, 0)] * 2, [win(0.004, 0.001)] * 2, [win(40, 60)] * 2, freq=None)
+    cpu = PsutilCpu(ps, use_freq=False, clock=lambda: now[0])
+    cpu.read()
+    now[0] = 0.005
+    assert cpu.read().usage is None  # too soon: no value, base kept
+    now[0] = 1.0
+    assert cpu.read().usage == pytest.approx(40.0)  # from the first reading, not the noisy one
+
+
+def test_a_reading_in_which_no_cpu_time_passed_keeps_the_older_base():
+    now = [0.0]
+    ps = FakePsutil([win(10, 10)], [win(10, 10)], [win(40, 40)], freq=None)
+    cpu = PsutilCpu(ps, use_freq=False, clock=lambda: now[0])
+    cpu.read()
+    now[0] = 1.0
+    assert cpu.read().usage is None  # the counters did not move (a coarse clock): no 0 %, base kept
+    now[0] = 2.0
+    assert cpu.read().usage == pytest.approx(50.0)

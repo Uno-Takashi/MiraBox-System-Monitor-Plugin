@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 MAX_GAP = 15.0  # seconds: a longer pause (polling stopped while no key showed it) restarts the rates
+MIN_GAP = 0.1  # seconds: a reading sooner than this after the previous one is noise; the older one stays the base
 
 
 @dataclass
@@ -15,11 +16,17 @@ class RateMeter:
 
     _last: dict[str, tuple[float, float]] | None = None
     max_gap: float = MAX_GAP
+    min_gap: float = MIN_GAP
 
     def rate(self, name: str, counter: float, now: float) -> float | None:
+        """The rate since the previous reading of `name`. A reading less than `min_gap` after it gives None and keeps
+        the previous one as the base (a few milliseconds of counters are noise, and a read repeated at once must not
+        spoil the next one)."""
         if self._last is None:
             self._last = {}
         previous = self._last.get(name)
+        if previous is not None and 0 <= now - previous[1] < self.min_gap:
+            return None
         self._last[name] = (counter, now)
         if previous is None:
             return None
