@@ -139,3 +139,14 @@ def test_windows_says_which_adapters_are_hardware():
     flags = {name: interfaces.hardware(name) for name in up}
     assert any(flags.values()), flags
     assert all(flag is False for name, flag in flags.items() if name.startswith(("vEthernet", "Loopback"))), flags
+
+
+def test_every_dxgi_adapter_has_a_pci_address():
+    """KMTQAITYPE_ADAPTERADDRESS on the real adapters: each hardware adapter DXGI lists has a bus, device, function."""
+    from system_monitor.adapters.windows.d3dkmt import D3dkmt
+    from system_monitor.adapters.windows.dxgi import Dxgi
+
+    addresses = D3dkmt().addresses()
+    adapters = Dxgi().adapters()
+    assert adapters and all(a.luid in addresses for a in adapters), (adapters, addresses)
+    assert all(0 <= bus < 256 and 0 <= dev < 32 and 0 <= fn < 8 for bus, dev, fn in addresses.values())

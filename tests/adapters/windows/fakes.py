@@ -154,6 +154,7 @@ class KmtAdapter:
     luid: tuple[int, int]  # (high, low) as Windows stores them (high is signed)
     perf: bytes | None = None
     status: int = 0  # D3DKMTQueryAdapterInfo's answer
+    address: tuple[int, int, int] | None = None  # PCI bus, device, function (KMTQAITYPE_ADAPTERADDRESS)
 
 
 @dataclass
@@ -196,7 +197,13 @@ class FakeGdi32:
         adapter = next(a for a in self.adapters if a.handle == request.hAdapter)
         if adapter.status:
             return signed(adapter.status)
-        assert request.PrivateDriverDataSize == 64 and adapter.perf is not None
+        if request.Type == 6:  # KMTQAITYPE_ADAPTERADDRESS: three UINTs
+            if adapter.address is None:
+                return signed(STATUS_INVALID_PARAMETER)
+            assert request.PrivateDriverDataSize == 12
+            ctypes.memmove(request.pPrivateDriverData, struct.pack("<III", *adapter.address), 12)
+            return 0
+        assert request.Type == 62 and request.PrivateDriverDataSize == 64 and adapter.perf is not None
         ctypes.memmove(request.pPrivateDriverData, adapter.perf, 64)
         return 0
 

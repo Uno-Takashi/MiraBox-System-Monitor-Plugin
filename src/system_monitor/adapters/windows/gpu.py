@@ -2,9 +2,11 @@
 
 - NVIDIA ("nvml:<uuid>"): NvmlGpus. When NVML gives the fan only in percent, D3DKMT's fan rpm is added, matched
   by vendor id when there is exactly one NVIDIA GPU (and one NVIDIA DXGI adapter); otherwise it is left out.
-- Others ("dxgi:<vendor>:<device>:<subsystem>:<revision>[:<ordinal>]", stable across restarts; the "luid:<high>_<low>"
-  ids of earlier builds are still accepted while the LUID is the same): the name, LUID and dedicated memory from
-  DXGI, the LUID matched afresh at every read (it changes at every start of Windows); usage like Task Manager from
+- Others ("dxgi:<vendor>:<device>:<subsystem>:<revision>[:<ordinal>]", stable across restarts: identical cards are
+  numbered by PCI bus, device and function from D3DKMT, so moving the main display does not swap them; the
+  "luid:<high>_<low>" ids of earlier builds are still accepted while the LUID is the same): the name, LUID and
+  dedicated memory from DXGI, from a list read again every 30 s and at once when the counters no longer know the
+  cached LUID (it changes at every start of Windows and after a driver reset); usage like Task Manager from
   PDH "GPU Engine(*)\\Utilization Percentage" (per adapter, the instances of each engine type are summed and the
   busiest type counts); memory in use from "GPU Adapter Memory(*)\\Dedicated Usage"; temperature and fan rpm from
   D3DKMT. An NVIDIA adapter is listed this way too when NVML is not there.
@@ -26,7 +28,7 @@ from ...domain.errors import NotAvailable, NotFound
 from ...domain.samples import GpuInfo, GpuSample
 from ..nvidia.nvml import PREFIX as NVML_PREFIX
 from ..nvidia.nvml import NvmlGpus
-from .d3dkmt import AdapterPerf, D3dkmt, Luid, load_gdi32
+from .d3dkmt import AdapterPerf, D3dkmt, Luid, PciAddress, load_gdi32
 from .dxgi import DXGI_PREFIX, LUID_PREFIX, VENDOR_NVIDIA, Dxgi, DxgiAdapter, load_dxgi
 from .pdh import Counter, CounterSet, load_pdh
 
@@ -37,6 +39,21 @@ GPU_COUNTERS = (
 
 _ENGINE = re.compile(r"luid_0x([0-9A-Fa-f]+)_0x([0-9A-Fa-f]+)_phys_\d+_eng_\d+_engtype_(.*)$")
 _ADAPTER_MEMORY = re.compile(r"luid_0x([0-9A-Fa-f]+)_0x([0-9A-Fa-f]+)")
+
+
+def by_pci_address(adapters: list[DxgiAdapter], addresses: dict[Luid, PciAddress]) -> list[DxgiAdapter]:
+    """Identical cards (same vendor, device, subsystem and revision) numbered by their PCI bus, device and function,
+    so their ids do not depend on DXGI's order (the card driving the main display comes first). A group with a card
+    whose address is unknown keeps DXGI's numbering."""
+    groups: dict[tuple[int, int, int, int], list[DxgiAdapter]] = {}
+    for a in adapters:
+        groups.setdefault((a.vendor_id, a.device_id, a.subsys_id, a.revision), []).append(a)
+    renumbered: dict[Luid, DxgiAdapter] = {}
+    for members in groups.values():
+        if len(members) > 1 and all(a.luid in addresses for a in members):
+            for ordinal, a in enumerate(sorted(members, key=lambda a: addresses[a.luid])):
+                renumbered[a.luid] = replace(a, ordinal=ordinal)
+    return [renumbered.get(a.luid, a) for a in adapters]
 
 
 def engine_usage(instances: dict[str, float]) -> dict[Luid, float]:
@@ -100,7 +117,7 @@ class WindowsGpus:
                 listed = self._dxgi.adapters()
             except Exception:
                 listed = []
-            listed = sorted(listed, key=lambda a: -a.dedicated_memory)
+            listed = sorted(by_pci_address(listed, self._addresses()), key=lambda a: -a.dedicated_memory)
             self._cache = (now, listed)
             return listed
 
@@ -114,6 +131,12 @@ class WindowsGpus:
         """The adapters read through DXGI: all but NVIDIA's when NVML covers those."""
         adapters = self._adapters(refresh)
         return [a for a in adapters if not (nvidia and a.vendor_id == VENDOR_NVIDIA)]
+
+    def _addresses(self) -> dict[Luid, PciAddress]:
+        try:
+            return self._d3dkmt.addresses()
+        except Exception:
+            return {}
 
     def _perf(self) -> dict[Luid, AdapterPerf]:
         try:
@@ -140,7 +163,14 @@ class WindowsGpus:
             if gpu_id:
                 raise NotFound(f"GPU {gpu_id} is not there")
             raise NotAvailable("no GPU found")
-        return self._read_adapter(adapter)
+        sample, stale = self._read_adapter(adapter)
+        if stale:  # the counters no longer know this LUID (a driver reset): read the list again, once
+            fresh = self._find(self._others(nvidia, refresh=True), gpu_id)
+            if fresh is None:
+                raise NotFound(f"GPU {gpu_id or adapter.id} is not there")
+            if fresh.luid != adapter.luid:
+                sample, _ = self._read_adapter(fresh)
+        return sample
 
     @staticmethod
     def _find(adapters: list[DxgiAdapter], gpu_id: str) -> DxgiAdapter | None:
@@ -164,7 +194,8 @@ class WindowsGpus:
             temperature=sample.temperature if sample.temperature is not None else perf.temperature,
         )
 
-    def _read_adapter(self, adapter: DxgiAdapter) -> GpuSample:
+    def _read_adapter(self, adapter: DxgiAdapter) -> tuple[GpuSample, bool]:
+        """The sample, and whether the LUID looks stale: the memory counters or D3DKMT list adapters, none this one."""
         try:
             values = self._counters.read()
         except Exception:  # fail soft
@@ -173,13 +204,16 @@ class WindowsGpus:
         # Engine instances belong to processes: none for this adapter means none uses it (0 %). No instances at
         # all means the counter is not ready (the first read) or PDH failed.
         usage = engine_usage(engines).get(adapter.luid, 0.0) if engines else None
-        used = dedicated_usage(values.get("dedicated", {})).get(adapter.luid)
-        perf = self._perf().get(adapter.luid)
-        return GpuSample(
+        dedicated = dedicated_usage(values.get("dedicated", {}))
+        perfs = self._perf()
+        perf = perfs.get(adapter.luid)
+        stale = bool(dedicated or perfs) and adapter.luid not in dedicated and perf is None
+        sample = GpuSample(
             gpu=GpuInfo(adapter.id, adapter.name),
             usage=usage,
-            memory_used=used,
+            memory_used=dedicated.get(adapter.luid),
             memory_total=adapter.dedicated_memory or None,
             temperature=perf.temperature if perf else None,
             fan_rpm=perf.fan_rpm if perf else None,
         )
+        return sample, stale

@@ -110,3 +110,21 @@ def test_the_library_is_loaded_once():
 
 def test_luid_as_unsigned_numbers():
     assert luid_of(LUID(0x15F14, -1)) == (0xFFFFFFFF, 0x15F14)
+
+
+def test_pci_addresses_and_every_adapter_closed():
+    """KMTQAITYPE_ADAPTERADDRESS fills three UINTs (bus, device, function); an adapter that refuses is left out."""
+    from system_monitor.adapters.windows.d3dkmt import D3DKMT_ADAPTERADDRESS, KMTQAITYPE_ADAPTERADDRESS
+
+    assert sizeof(D3DKMT_ADAPTERADDRESS) == 12 and KMTQAITYPE_ADAPTERADDRESS == 6
+    gdi = FakeGdi32(
+        [
+            KmtAdapter(1, RTX, perfdata(temperature=364), address=(1, 0, 0)),
+            KmtAdapter(2, SECOND, perfdata()),  # no address: refused
+            KmtAdapter(3, (0, 7), status=STATUS_INVALID_PARAMETER),
+        ]
+    )
+    assert D3dkmt(lambda: gdi).addresses() == {RTX: (1, 0, 0)}
+    assert [(h, t, size) for h, t, size, _ in gdi.queries] == [(1, 6, 12), (2, 6, 12), (3, 6, 12)]
+    assert sorted(gdi.closed) == [1, 2, 3]
+    assert D3dkmt(lambda: FakeGdi32([], enum_status=0xC0000001)).addresses() == {}

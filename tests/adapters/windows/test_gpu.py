@@ -7,7 +7,7 @@ import pytest
 from system_monitor.adapters.nvidia.nvml import NvmlGpus
 from system_monitor.adapters.windows.d3dkmt import AdapterPerf, D3dkmt
 from system_monitor.adapters.windows.dxgi import VENDOR_NVIDIA, Dxgi, DxgiAdapter
-from system_monitor.adapters.windows.gpu import GPU_COUNTERS, WindowsGpus, dedicated_usage, engine_usage
+from system_monitor.adapters.windows.gpu import GPU_COUNTERS, WindowsGpus, by_pci_address, dedicated_usage, engine_usage
 from system_monitor.adapters.windows.pdh import CounterSet
 from system_monitor.domain.errors import NotAvailable, NotFound, SourceOffline
 from system_monitor.domain.samples import GpuInfo, GpuSample
@@ -62,10 +62,16 @@ class StubDxgi:
 
 
 class StubD3dkmt:
-    def __init__(self, perf=None, error=None):
+    def __init__(self, perf=None, error=None, addresses=None):
         self.perf = perf if perf is not None else {RTX_LUID: AdapterPerf(RTX_LUID, 36.4, 0.0, 4.6)}
         self.error = error
         self.reads = 0
+        self.pci = addresses or {}
+
+    def addresses(self):
+        if self.error is not None:
+            raise self.error
+        return self.pci
 
     def read(self):
         self.reads += 1
@@ -209,7 +215,7 @@ def test_unknown_ids_and_no_gpu():
 def test_the_adapter_list_is_cached_and_read_again_for_an_unknown_id():
     clock = Clock()
     dxgi = StubDxgi([IGPU])
-    gpus = WindowsGpus(StubNvml(infos=()), dxgi, counters(), StubD3dkmt(), clock)
+    gpus = WindowsGpus(StubNvml(infos=()), dxgi, counters(), StubD3dkmt(perf={}), clock)
     gpus.gpus()
     gpus.read("")
     assert dxgi.calls == 1
@@ -260,3 +266,43 @@ def test_a_saved_gpu_is_found_again_after_windows_restarted():
     assert after.read(saved).gpu == GpuInfo(saved, AMD.name)
     with pytest.raises(NotFound):
         after.read(AMD.luid_id)  # the old LUID is gone
+
+
+TWIN_A = DxgiAdapter("Radeon RX 7900 XTX", (0, 0x100), 0x1002, 0x744C, 24 * GIB, subsys_id=0x0E3A1002, revision=0xC8)
+TWIN_B = replace(TWIN_A, luid=(0, 0x200), ordinal=1)  # DXGI's numbering: the main display's card first
+
+
+def test_identical_cards_are_numbered_by_pci_address_not_dxgi_order():
+    """The card in the lower PCI slot is always :0, whichever card drives the main display (DXGI lists that first)."""
+    pci = {TWIN_A.luid: (0x09, 0, 0), TWIN_B.luid: (0x03, 0, 0)}  # B sits in the first slot
+    renumbered = by_pci_address([TWIN_A, TWIN_B], pci)
+    assert [(a.luid, a.ordinal) for a in renumbered] == [(TWIN_A.luid, 1), (TWIN_B.luid, 0)]
+    assert by_pci_address([TWIN_A, TWIN_B], {TWIN_A.luid: (9, 0, 0)}) == [TWIN_A, TWIN_B]  # an address missing
+    assert by_pci_address([AMD, IGPU], {}) == [AMD, IGPU]  # nothing identical
+    gpus = make(nvml=StubNvml(infos=()), adapters=(TWIN_A, TWIN_B), d3dkmt=StubD3dkmt(perf={}, addresses=pci))
+    ids = {info.id for info in gpus.gpus()}
+    assert ids == {"dxgi:1002:744C:0E3A1002:C8", "dxgi:1002:744C:0E3A1002:C8:1"}
+    assert gpus.read("dxgi:1002:744C:0E3A1002:C8").gpu.id == "dxgi:1002:744C:0E3A1002:C8"
+    no_addresses = make(nvml=StubNvml(infos=()), adapters=(AMD,), d3dkmt=StubD3dkmt(perf={}, error=OSError("gdi32")))
+    assert [info.id for info in no_addresses.gpus()] == [AMD.id]
+
+
+def test_a_driver_reset_is_followed_at_once_not_after_the_list_expires():
+    """After a driver reset the card has a new LUID: the counters and D3DKMT know only that one, so the cached list
+    is read again at once and the reading follows the card."""
+    new_luid = (0, 0x5555)
+    reset = replace(AMD, luid=new_luid)
+    dxgi = StubDxgi([AMD])
+    perf = StubD3dkmt(perf={new_luid: AdapterPerf(new_luid, 55.0, 1200.0, 30.0)})
+    values = counters(dedicated={"luid_0x00000000_0x00005555_phys_0": 4 * GIB})
+    gpus = WindowsGpus(StubNvml(infos=()), dxgi, values, perf, Clock())
+    gpus.gpus()  # the list is cached with the old LUID
+    dxgi.list = [reset]
+    sample = gpus.read(AMD.id)
+    assert dxgi.calls == 2 and sample.temperature == 55.0 and sample.memory_used == 4 * GIB
+    gone = StubDxgi([AMD])
+    stale = WindowsGpus(StubNvml(infos=()), gone, values, perf, Clock())
+    stale.gpus()
+    gone.list = []  # the card is not there any more after the reset
+    with pytest.raises(NotFound):
+        stale.read(AMD.id)
