@@ -1,0 +1,22 @@
+# The files of the Python installation in CI's Windows binaries built with uv's CPython 3.12.16 (the interpreter
+# .python-version should pin for every CI leg), relative to sys.base_prefix: kind <TAB> path. Recorded from the
+# plugin and command line archives of the sibling Corsair Headset plugin's CI run 50919168678, which bundle the
+# same Python, Pillow and websocket-client parts; replace with this project's own list after its first CI build
+# (the maintenance skill says how).
+BINARY	DLLs/libcrypto-3-x64.dll
+BINARY	DLLs/libffi-8.dll
+BINARY	DLLs/libssl-3-x64.dll
+BINARY	python312.dll
+BINARY	vcruntime140.dll
+EXTENSION	DLLs/_bz2.pyd
+EXTENSION	DLLs/_ctypes.pyd
+EXTENSION	DLLs/_decimal.pyd
+EXTENSION	DLLs/_elementtree.pyd
+EXTENSION	DLLs/_hashlib.pyd
+EXTENSION	DLLs/_lzma.pyd
+EXTENSION	DLLs/_queue.pyd
+EXTENSION	DLLs/_socket.pyd
+EXTENSION	DLLs/_ssl.pyd
+EXTENSION	DLLs/pyexpat.pyd
+EXTENSION	DLLs/select.pyd
+EXTENSION	DLLs/unicodedata.pyd

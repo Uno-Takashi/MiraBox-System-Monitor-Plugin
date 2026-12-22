@@ -1,0 +1,134 @@
+{
+  "Name": "System Monitor",
+  "Version": "0.1.0",
+  "Author": "Uno-Takashi",
+  "Description": "Shows CPU, GPU, memory, disk, network, fans and temperatures on keys and N4 Pro knobs, with a history graph. Reads only, without administrator rights. Unofficial.",
+  "URL": "https://github.com/Uno-Takashi/MiraBox-System-Monitor-Plugin",
+  "Icon": "static/img/plugin.png",
+  "Category": "System Monitor",
+  "CategoryIcon": "static/img/category.png",
+  "CodePath": "SystemMonitor.exe",
+  "CodePathWin": "SystemMonitor.exe",
+  "CodePathMac": "SystemMonitor",
+  "SDKVersion": 3,
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "11"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.unotakashi.systemmonitor.cpu",
+      "Name": "CPU",
+      "Tooltip": "CPU usage (Task Manager style by default), the busiest core, the clock, and the temperature (Windows: through LibreHardwareMonitor). Key: press for the next metric. Knob: turn for the next metric, press for history / value.",
+      "Icon": "static/img/icon-cpu.png",
+      "States": [
+        {
+          "Image": "static/img/key-cpu.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.systemmonitor.gpu",
+      "Name": "GPU",
+      "Tooltip": "GPU usage, video memory, temperature, fan, power and clock (NVIDIA through NVML; other GPUs through Windows' counters). Key: press for the next metric. Knob: turn for the next metric, press for history / value.",
+      "Icon": "static/img/icon-gpu.png",
+      "States": [
+        {
+          "Image": "static/img/key-gpu.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.systemmonitor.memory",
+      "Name": "Memory",
+      "Tooltip": "Memory in use (percent or GB) and the swap / page file. Key: press for the next metric. Knob: turn for the next metric, press for history / value.",
+      "Icon": "static/img/icon-memory.png",
+      "States": [
+        {
+          "Image": "static/img/key-memory.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.systemmonitor.disk",
+      "Name": "Disk",
+      "Tooltip": "A drive's used and free space, activity, read and write rates and temperature. Key: press for the next metric. Knob: turn for the next metric, press for history / value.",
+      "Icon": "static/img/icon-disk.png",
+      "States": [
+        {
+          "Image": "static/img/key-disk.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.systemmonitor.network",
+      "Name": "Network",
+      "Tooltip": "Download and upload rates of one adapter or all physical adapters. Key: press for the next metric. Knob: turn for the next metric, press for history / value.",
+      "Icon": "static/img/icon-network.png",
+      "States": [
+        {
+          "Image": "static/img/key-network.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    },
+    {
+      "UUID": "com.unotakashi.systemmonitor.sensors",
+      "Name": "Fans & Temperatures",
+      "Tooltip": "Fans and temperatures: Windows through LibreHardwareMonitor (opt-in), macOS through the SMC. Key: press for the next metric. Knob: turn for the next metric, press for history / value.",
+      "Icon": "static/img/icon-sensors.png",
+      "States": [
+        {
+          "Image": "static/img/key-sensors.png"
+        }
+      ],
+      "Controllers": [
+        "Keypad",
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "propertyInspector/index.html"
+    }
+  ]
+}

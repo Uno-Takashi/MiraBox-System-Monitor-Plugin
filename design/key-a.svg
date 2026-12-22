@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <!-- Key layout A "value and bar" (144x144): label top left, the value large in the middle, one line under it
+       (the secondary value, else the caption; a badge when the state is an alert), a level bar at the bottom. -->
+  <rect width="144" height="144" fill="{{bg}}"/>
+  <text x="14" y="30" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="16" fill="{{fg}}">{{label}}</text>
+  <text x="72" y="84" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="{{valueColor}}"><tspan font-size="40">{{value}}</tspan><tspan font-size="15" dx="3">{{unit}}</tspan></text>
+  {{^alert}}<text x="72" y="109" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" fill="{{fg2}}">{{keyLine}}</text>{{/alert}}
+  {{#alert}}<rect x="26" y="94" width="92" height="20" rx="4" fill="{{tone}}"/><text x="72" y="109" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="13" font-weight="600" fill="{{badgeText}}">{{keyLine}}</text>{{/alert}}
+  <rect x="14" y="122" width="116" height="6" rx="3" fill="{{dim}}"/>
+  <rect x="14" y="122" width="{{barKey}}" height="6" rx="3" fill="{{tone}}"/>
+</svg>

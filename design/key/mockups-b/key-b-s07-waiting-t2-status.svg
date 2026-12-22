@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <text x="14" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">Download</text>
+  <text x="14" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#ffffff"><tspan font-size="32">--</tspan><tspan font-size="13" dx="3">Mb/s</tspan></text>
+  <text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#bdbdbd"></text>
+  
+  <path d="M14 128 H130" stroke="#333333" stroke-width="1.5"/>
+  <path d="M14 128" fill="#ffffff" fill-opacity="0.28"/>
+  <path d="M14 128" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

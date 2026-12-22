@@ -1,0 +1,142 @@
+[
+  {
+    "label": "A",
+    "file": "design/icons/plugin/filled-plugin.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/icons/plugin/framed-plugin.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/icons/plugin/meter-plugin.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/icons/plugin/outline-plugin.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/icons/plugin/rounded-plugin.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/icons/cpu/filled-cpu.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/icons/cpu/framed-cpu.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/icons/cpu/meter-cpu.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/icons/cpu/outline-cpu.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/icons/cpu/rounded-cpu.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/icons/gpu/filled-gpu.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/icons/gpu/framed-gpu.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/icons/gpu/meter-gpu.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/icons/gpu/outline-gpu.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/icons/gpu/rounded-gpu.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/icons/memory/filled-memory.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/icons/memory/framed-memory.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/icons/memory/meter-memory.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/icons/memory/outline-memory.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/icons/memory/rounded-memory.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/icons/disk/filled-disk.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/icons/disk/framed-disk.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/icons/disk/meter-disk.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/icons/disk/outline-disk.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/icons/disk/rounded-disk.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/icons/network/filled-network.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/icons/network/framed-network.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/icons/network/meter-network.svg"
+  },
+  {
+    "label": "AC",
+    "file": "design/icons/network/outline-network.svg"
+  },
+  {
+    "label": "AD",
+    "file": "design/icons/network/rounded-network.svg"
+  },
+  {
+    "label": "AE",
+    "file": "design/icons/sensors/filled-sensors.svg"
+  },
+  {
+    "label": "AF",
+    "file": "design/icons/sensors/framed-sensors.svg"
+  },
+  {
+    "label": "AG",
+    "file": "design/icons/sensors/meter-sensors.svg"
+  },
+  {
+    "label": "AH",
+    "file": "design/icons/sensors/outline-sensors.svg"
+  },
+  {
+    "label": "AI",
+    "file": "design/icons/sensors/rounded-sensors.svg"
+  }
+]

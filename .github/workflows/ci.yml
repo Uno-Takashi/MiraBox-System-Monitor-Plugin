@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  test:
+    name: Test
+    permissions:
+      # Forked pull requests get a read-only token anyway; these are used for this repository only.
+      pull-requests: write  # coverage comment on pull requests
+      contents: write       # coverage badge and data on the python-coverage-comment-action-data branch
+    uses: ./.github/workflows/test.yml
+    with:
+      coverage-comment: true
+
+  build:
+    name: Build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yml

@@ -1,0 +1,725 @@
+{
+ "id": 0,
+ "Text": "Sensor",
+ "Min": "Min",
+ "Value": "Value",
+ "Max": "Max",
+ "ImageURL": "",
+ "Children": [
+  {
+   "id": 1,
+   "Text": "DESKTOP-DEV",
+   "Min": "",
+   "Value": "",
+   "Max": "",
+   "ImageURL": "images_icon/computer.png",
+   "Children": [
+    {
+     "id": 2,
+     "Text": "ASUS PRIME Z790-P",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/mainboard.png",
+     "HardwareId": "/motherboard",
+     "Children": [
+      {
+       "id": 3,
+       "Text": "Nuvoton NCT6798D",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/chip.png",
+       "HardwareId": "/lpc/nct6798d/0",
+       "Children": [
+        {
+         "id": 4,
+         "Text": "Voltages",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/voltage.png",
+         "Children": [
+          {
+           "id": 5,
+           "Text": "Vcore",
+           "Min": "0.712 V",
+           "Value": "1.234 V",
+           "Max": "1.398 V",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/voltage/0",
+           "Type": "Voltage",
+           "RawMin": 0.712,
+           "RawValue": 1.234,
+           "RawMax": 1.398,
+           "Children": []
+          }
+         ]
+        },
+        {
+         "id": 6,
+         "Text": "Temperatures",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/temperature.png",
+         "Children": [
+          {
+           "id": 7,
+           "Text": "Motherboard",
+           "Min": "31.0 °C",
+           "Value": "33.0 °C",
+           "Max": "35.0 °C",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/temperature/0",
+           "Type": "Temperature",
+           "RawMin": 31.0,
+           "RawValue": 33.0,
+           "RawMax": 35.0,
+           "Children": []
+          },
+          {
+           "id": 8,
+           "Text": "CPU",
+           "Min": "36.0 °C",
+           "Value": "44.0 °C",
+           "Max": "71.0 °C",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/temperature/1",
+           "Type": "Temperature",
+           "RawMin": 36.0,
+           "RawValue": 44.0,
+           "RawMax": 71.0,
+           "Children": []
+          },
+          {
+           "id": 9,
+           "Text": "Auxiliary",
+           "Min": "-",
+           "Value": "-",
+           "Max": "-",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/temperature/2",
+           "Type": "Temperature",
+           "RawMin": "NaN",
+           "RawValue": "NaN",
+           "RawMax": "NaN",
+           "Children": []
+          }
+         ]
+        },
+        {
+         "id": 10,
+         "Text": "Fans",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/fan.png",
+         "Children": [
+          {
+           "id": 11,
+           "Text": "Fan #1",
+           "Min": "1102 RPM",
+           "Value": "1180 RPM",
+           "Max": "1650 RPM",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/fan/0",
+           "Type": "Fan",
+           "RawMin": 1102.0,
+           "RawValue": 1180.0,
+           "RawMax": 1650.0,
+           "Children": []
+          },
+          {
+           "id": 12,
+           "Text": "Fan #2",
+           "Min": "812 RPM",
+           "Value": "845 RPM",
+           "Max": "1210 RPM",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/fan/1",
+           "Type": "Fan",
+           "RawMin": 812.0,
+           "RawValue": 845.0,
+           "RawMax": 1210.0,
+           "Children": []
+          },
+          {
+           "id": 13,
+           "Text": "Fan #7",
+           "Min": "0 RPM",
+           "Value": "0 RPM",
+           "Max": "0 RPM",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/fan/6",
+           "Type": "Fan",
+           "RawMin": 0.0,
+           "RawValue": 0.0,
+           "RawMax": 0.0,
+           "Children": []
+          }
+         ]
+        },
+        {
+         "id": 14,
+         "Text": "Controls",
+         "Min": "",
+         "Value": "",
+         "Max": "",
+         "ImageURL": "images_icon/control.png",
+         "Children": [
+          {
+           "id": 15,
+           "Text": "Fan #1",
+           "Min": "40.0 %",
+           "Value": "45.0 %",
+           "Max": "70.0 %",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/control/0",
+           "Type": "Control",
+           "RawMin": 40.0,
+           "RawValue": 45.0,
+           "RawMax": 70.0,
+           "Children": []
+          },
+          {
+           "id": 16,
+           "Text": "Fan #2",
+           "Min": "35.0 %",
+           "Value": "38.0 %",
+           "Max": "60.0 %",
+           "ImageURL": "images/transparent.png",
+           "SensorId": "/lpc/nct6798d/0/control/1",
+           "Type": "Control",
+           "RawMin": 35.0,
+           "RawValue": 38.0,
+           "RawMax": 60.0,
+           "Children": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 17,
+     "Text": "Intel Core i9-14900KF",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/cpu.png",
+     "HardwareId": "/intelcpu/0",
+     "Children": [
+      {
+       "id": 18,
+       "Text": "Powers",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/power.png",
+       "Children": [
+        {
+         "id": 19,
+         "Text": "CPU Package",
+         "Min": "18.2 W",
+         "Value": "125.3 W",
+         "Max": "253.0 W",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/power/0",
+         "Type": "Power",
+         "RawMin": 18.2,
+         "RawValue": 125.3,
+         "RawMax": 253.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 20,
+       "Text": "Clocks",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/clock.png",
+       "Children": [
+        {
+         "id": 21,
+         "Text": "Bus Speed",
+         "Min": "100.0 MHz",
+         "Value": "100.0 MHz",
+         "Max": "100.0 MHz",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/clock/0",
+         "Type": "Clock",
+         "RawMin": 100.0,
+         "RawValue": 100.0,
+         "RawMax": 100.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 22,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 23,
+         "Text": "P-Core #1",
+         "Min": "30.0 °C",
+         "Value": "41.0 °C",
+         "Max": "88.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/temperature/0",
+         "Type": "Temperature",
+         "RawMin": 30.0,
+         "RawValue": 41.0,
+         "RawMax": 88.0,
+         "Children": []
+        },
+        {
+         "id": 24,
+         "Text": "CPU Package",
+         "Min": "32.0 °C",
+         "Value": "45.0 °C",
+         "Max": "91.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/temperature/24",
+         "Type": "Temperature",
+         "RawMin": 32.0,
+         "RawValue": 45.0,
+         "RawMax": 91.0,
+         "Children": []
+        },
+        {
+         "id": 25,
+         "Text": "Core Max",
+         "Min": "33.0 °C",
+         "Value": "48.0 °C",
+         "Max": "91.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/temperature/25",
+         "Type": "Temperature",
+         "RawMin": 33.0,
+         "RawValue": 48.0,
+         "RawMax": 91.0,
+         "Children": []
+        },
+        {
+         "id": 26,
+         "Text": "Core Average",
+         "Min": "30.0 °C",
+         "Value": "39.0 °C",
+         "Max": "80.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/temperature/26",
+         "Type": "Temperature",
+         "RawMin": 30.0,
+         "RawValue": 39.0,
+         "RawMax": 80.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 27,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 28,
+         "Text": "CPU Total",
+         "Min": "0.4 %",
+         "Value": "12.3 %",
+         "Max": "100.0 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/load/0",
+         "Type": "Load",
+         "RawMin": 0.4,
+         "RawValue": 12.3,
+         "RawMax": 100.0,
+         "Children": []
+        },
+        {
+         "id": 29,
+         "Text": "CPU Core Max",
+         "Min": "3.0 %",
+         "Value": "40.0 %",
+         "Max": "100.0 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/intelcpu/0/load/1",
+         "Type": "Load",
+         "RawMin": 3.0,
+         "RawValue": 40.0,
+         "RawMax": 100.0,
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 30,
+     "Text": "Generic Memory",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/ram.png",
+     "HardwareId": "/ram",
+     "Children": [
+      {
+       "id": 31,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 32,
+         "Text": "Memory",
+         "Min": "38.0 %",
+         "Value": "41.0 %",
+         "Max": "60.0 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/ram/load/0",
+         "Type": "Load",
+         "RawMin": 38.0,
+         "RawValue": 41.0,
+         "RawMax": 60.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 33,
+       "Text": "Data",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/data.png",
+       "Children": [
+        {
+         "id": 34,
+         "Text": "Memory Used",
+         "Min": "48.0 GB",
+         "Value": "52.1 GB",
+         "Max": "77.0 GB",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/ram/data/0",
+         "Type": "Data",
+         "RawMin": 48.0,
+         "RawValue": 52.1,
+         "RawMax": 77.0,
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 35,
+     "Text": "NVIDIA GeForce RTX 4090",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/nvidia.png",
+     "HardwareId": "/gpu-nvidia/0",
+     "Children": [
+      {
+       "id": 36,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 37,
+         "Text": "GPU Core",
+         "Min": "35.0 °C",
+         "Value": "41.0 °C",
+         "Max": "72.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/temperature/0",
+         "Type": "Temperature",
+         "RawMin": 35.0,
+         "RawValue": 41.0,
+         "RawMax": 72.0,
+         "Children": []
+        },
+        {
+         "id": 38,
+         "Text": "GPU Memory Junction",
+         "Min": "40.0 °C",
+         "Value": "48.0 °C",
+         "Max": "80.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/temperature/2",
+         "Type": "Temperature",
+         "RawMin": 40.0,
+         "RawValue": 48.0,
+         "RawMax": 80.0,
+         "Children": []
+        },
+        {
+         "id": 39,
+         "Text": "GPU Hot Spot",
+         "Min": "44.0 °C",
+         "Value": "51.0 °C",
+         "Max": "85.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/temperature/1",
+         "Type": "Temperature",
+         "RawMin": 44.0,
+         "RawValue": 51.0,
+         "RawMax": 85.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 40,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 41,
+         "Text": "GPU Core",
+         "Min": "0.0 %",
+         "Value": "3.0 %",
+         "Max": "100.0 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/load/0",
+         "Type": "Load",
+         "RawMin": 0.0,
+         "RawValue": 3.0,
+         "RawMax": 100.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 42,
+       "Text": "Fans",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/fan.png",
+       "Children": [
+        {
+         "id": 43,
+         "Text": "GPU Fan 1",
+         "Min": "0 RPM",
+         "Value": "0 RPM",
+         "Max": "1650 RPM",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/fan/1",
+         "Type": "Fan",
+         "RawMin": 0.0,
+         "RawValue": 0.0,
+         "RawMax": 1650.0,
+         "Children": []
+        },
+        {
+         "id": 44,
+         "Text": "GPU Fan 2",
+         "Min": "0 RPM",
+         "Value": "0 RPM",
+         "Max": "1640 RPM",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/fan/2",
+         "Type": "Fan",
+         "RawMin": 0.0,
+         "RawValue": 0.0,
+         "RawMax": 1640.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 45,
+       "Text": "Controls",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/control.png",
+       "Children": [
+        {
+         "id": 46,
+         "Text": "GPU Fan 1",
+         "Min": "30.0 %",
+         "Value": "30.0 %",
+         "Max": "61.0 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/gpu-nvidia/0/control/1",
+         "Type": "Control",
+         "RawMin": 30.0,
+         "RawValue": 30.0,
+         "RawMax": 61.0,
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 47,
+     "Text": "Micron_3500_MTFDKBA2T0TGD",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/hdd.png",
+     "HardwareId": "/nvme/0",
+     "Children": [
+      {
+       "id": 48,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 49,
+         "Text": "Composite Temperature",
+         "Min": "33.0 °C",
+         "Value": "37.0 °C",
+         "Max": "51.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/nvme/0/temperature/0",
+         "Type": "Temperature",
+         "RawMin": 33.0,
+         "RawValue": 37.0,
+         "RawMax": 51.0,
+         "Children": []
+        },
+        {
+         "id": 50,
+         "Text": "Temperature #1",
+         "Min": "33.0 °C",
+         "Value": "37.0 °C",
+         "Max": "51.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/nvme/0/temperature/1",
+         "Type": "Temperature",
+         "RawMin": 33.0,
+         "RawValue": 37.0,
+         "RawMax": 51.0,
+         "Children": []
+        },
+        {
+         "id": 51,
+         "Text": "Temperature #2",
+         "Min": "39.0 °C",
+         "Value": "45.0 °C",
+         "Max": "66.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/nvme/0/temperature/2",
+         "Type": "Temperature",
+         "RawMin": 39.0,
+         "RawValue": 45.0,
+         "RawMax": 66.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 52,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 53,
+         "Text": "Used Space",
+         "Min": "61.4 %",
+         "Value": "61.4 %",
+         "Max": "61.4 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/nvme/0/load/0",
+         "Type": "Load",
+         "RawMin": 61.4,
+         "RawValue": 61.4,
+         "RawMax": 61.4,
+         "Children": []
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": 54,
+     "Text": "WDC WD101EFBX",
+     "Min": "",
+     "Value": "",
+     "Max": "",
+     "ImageURL": "images_icon/hdd.png",
+     "HardwareId": "/hdd/1",
+     "Children": [
+      {
+       "id": 55,
+       "Text": "Temperatures",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/temperature.png",
+       "Children": [
+        {
+         "id": 56,
+         "Text": "Temperature",
+         "Min": "38.0 °C",
+         "Value": "42.0 °C",
+         "Max": "44.0 °C",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/hdd/1/temperature/0",
+         "Type": "Temperature",
+         "RawMin": 38.0,
+         "RawValue": 42.0,
+         "RawMax": 44.0,
+         "Children": []
+        }
+       ]
+      },
+      {
+       "id": 57,
+       "Text": "Load",
+       "Min": "",
+       "Value": "",
+       "Max": "",
+       "ImageURL": "images_icon/load.png",
+       "Children": [
+        {
+         "id": 58,
+         "Text": "Used Space",
+         "Min": "1.9 %",
+         "Value": "1.9 %",
+         "Max": "1.9 %",
+         "ImageURL": "images/transparent.png",
+         "SensorId": "/hdd/1/load/0",
+         "Type": "Load",
+         "RawMin": 1.9,
+         "RawValue": 1.9,
+         "RawMax": 1.9,
+         "Children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

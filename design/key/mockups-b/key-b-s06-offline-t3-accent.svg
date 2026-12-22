@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <text x="14" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">Fan 1</text>
+  <text x="14" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#5a5a5a"><tspan font-size="32">1180</tspan><tspan font-size="13" dx="3">rpm</tspan></text>
+  <text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#9fdbe6">OFFLINE</text>
+  
+  <path d="M14 128 H130" stroke="#10343b" stroke-width="1.5"/>
+  <path d="M54 112 L58 111.6 L62 111.2 L66 111.6 L70 112 L74 111.6 L78 111.2 L82 110.8 L86 111.2 L90 111.6 L94 112 L98 111.6 L102 111.6 L106 111.2 L110 111.6 L114 111.6 L118 112 L122 111.6 L126 111.2 L130 111.6 L130 128 L54 128 Z" fill="#5a5a5a" fill-opacity="0.28"/>
+  <path d="M54 112 L58 111.6 L62 111.2 L66 111.6 L70 112 L74 111.6 L78 111.2 L82 110.8 L86 111.2 L90 111.6 L94 112 L98 111.6 L102 111.6 L106 111.2 L110 111.6 L114 111.6 L118 112 L122 111.6 L126 111.2 L130 111.6" fill="none" stroke="#5a5a5a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

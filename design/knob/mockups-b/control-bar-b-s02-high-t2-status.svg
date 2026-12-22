@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="12" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">GPU</text>
+  <text x="164" y="30" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#f5a623"><tspan font-size="26">92</tspan><tspan font-size="13" dx="3">%</tspan></text>
+  <text x="12" y="46" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="12" fill="#bdbdbd">71°C</text>
+  
+  <rect x="98" y="36" width="66" height="15" rx="3" fill="#f5a623"/><text x="131" y="47" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="10" font-weight="600" fill="#000000">HIGH</text>
+  <path d="M12 80 H164" stroke="#333333" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M12 102 H164" stroke="#333333" stroke-width="1.5"/>
+  <path d="M12 98.5 L17.2 99.4 L22.5 98 L27.7 96.7 L33 97.6 L38.2 86.6 L43.4 74.7 L48.7 67.7 L53.9 64.6 L59.2 63.3 L64.4 62.4 L69.7 63.7 L74.9 62 L80.1 61.1 L85.4 62.8 L90.6 61.5 L95.9 60.6 L101.1 62.4 L106.3 63.3 L111.6 62 L116.8 60.2 L122.1 61.1 L127.3 62.4 L132.6 61.5 L137.8 60.6 L143 62 L148.3 62.8 L153.5 61.1 L158.8 61.5 L164 61.5 L164 102 L12 102 Z" fill="#f5a623" fill-opacity="0.28"/>
+  <path d="M12 98.5 L17.2 99.4 L22.5 98 L27.7 96.7 L33 97.6 L38.2 86.6 L43.4 74.7 L48.7 67.7 L53.9 64.6 L59.2 63.3 L64.4 62.4 L69.7 63.7 L74.9 62 L80.1 61.1 L85.4 62.8 L90.6 61.5 L95.9 60.6 L101.1 62.4 L106.3 63.3 L111.6 62 L116.8 60.2 L122.1 61.1 L127.3 62.4 L132.6 61.5 L137.8 60.6 L143 62 L148.3 62.8 L153.5 61.1 L158.8 61.5 L164 61.5" fill="none" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

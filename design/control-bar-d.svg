@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <!-- Layout D "two rows": two related readings of one source (usage and clock, used and free, download and
+       upload), each with a label, the value right and a thin bar. An alert inverts the first value. -->
+  <rect width="176" height="112" fill="{{bg}}"/>
+  <text x="14" y="29" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="{{fg}}">{{label}}</text>
+  {{#alert}}<rect x="92" y="10" width="74" height="26" rx="5" fill="{{tone}}"/>{{/alert}}
+  <text x="160" y="31" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="{{#alert}}{{badgeText}}{{/alert}}{{^alert}}{{valueColor}}{{/alert}}"><tspan font-size="22">{{value}}</tspan><tspan font-size="12" dx="3">{{unit}}</tspan></text>
+  <rect x="14" y="41" width="148" height="5" rx="2.5" fill="{{dim}}"/>
+  <rect x="14" y="41" width="{{barA}}" height="5" rx="2.5" fill="{{tone}}"/>
+  <text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="{{fg2}}">{{label2}}</text>
+  <text x="160" y="82" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="{{valueColor}}"><tspan font-size="22">{{value2}}</tspan><tspan font-size="12" dx="3">{{unit2}}</tspan></text>
+  <rect x="14" y="92" width="148" height="5" rx="2.5" fill="{{dim}}"/>
+  <rect x="14" y="92" width="{{barA2}}" height="5" rx="2.5" fill="{{tone}}"/>
+</svg>

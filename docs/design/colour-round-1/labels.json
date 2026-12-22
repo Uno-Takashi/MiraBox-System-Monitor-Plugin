@@ -1,0 +1,114 @@
+[
+  {
+    "label": "A",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-duotone.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-flat.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-gradient.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-mono.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-neon.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-off.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/colour/1-cpu-cyan/rounded-cpu-pastel.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-duotone.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-flat.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-gradient.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-mono.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-neon.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-off.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/colour/1-gpu-cyan/rounded-gpu-pastel.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-duotone.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-flat.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-gradient.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-mono.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-neon.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-off.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/colour/1-plugin-cyan/rounded-plugin-pastel.svg"
+  },
+  {
+    "label": "V",
+    "file": "design/colour/2-plugin-green/rounded-plugin-duotone.svg"
+  },
+  {
+    "label": "W",
+    "file": "design/colour/2-plugin-green/rounded-plugin-flat.svg"
+  },
+  {
+    "label": "X",
+    "file": "design/colour/2-plugin-green/rounded-plugin-gradient.svg"
+  },
+  {
+    "label": "Y",
+    "file": "design/colour/2-plugin-green/rounded-plugin-mono.svg"
+  },
+  {
+    "label": "Z",
+    "file": "design/colour/2-plugin-green/rounded-plugin-neon.svg"
+  },
+  {
+    "label": "AA",
+    "file": "design/colour/2-plugin-green/rounded-plugin-off.svg"
+  },
+  {
+    "label": "AB",
+    "file": "design/colour/2-plugin-green/rounded-plugin-pastel.svg"
+  }
+]

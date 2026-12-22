@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <rect width="144" height="144" fill="#000000"/>
+  <text x="14" y="27" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="15" fill="#ffffff">GPU</text>
+  <text x="14" y="62" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#f5a623"><tspan font-size="32">92</tspan><tspan font-size="13" dx="3">%</tspan></text>
+  
+  <rect x="12" y="68" width="76" height="16" rx="3" fill="#f5a623"/><text x="50" y="80" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="11" font-weight="600" fill="#000000">71°C</text>
+  <path d="M14 128 H130" stroke="#10343b" stroke-width="1.5"/>
+  <path d="M14 124.6 L18 125.5 L22 124.2 L26 123 L30 123.8 L34 113.3 L38 102 L42 95.2 L46 92.3 L50 91 L54 90.2 L58 91.5 L62 89.8 L66 88.9 L70 90.6 L74 89.4 L78 88.5 L82 90.2 L86 91 L90 89.8 L94 88.1 L98 88.9 L102 90.2 L106 89.4 L110 88.5 L114 89.8 L118 90.6 L122 88.9 L126 89.4 L130 89.4 L130 128 L14 128 Z" fill="#f5a623" fill-opacity="0.28"/>
+  <path d="M14 124.6 L18 125.5 L22 124.2 L26 123 L30 123.8 L34 113.3 L38 102 L42 95.2 L46 92.3 L50 91 L54 90.2 L58 91.5 L62 89.8 L66 88.9 L70 90.6 L74 89.4 L78 88.5 L82 90.2 L86 91 L90 89.8 L94 88.1 L98 88.9 L102 90.2 L106 89.4 L110 88.5 L114 89.8 L118 90.6 L122 88.9 L126 89.4 L130 89.4" fill="none" stroke="#f5a623" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

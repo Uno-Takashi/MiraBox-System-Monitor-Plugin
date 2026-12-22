@@ -1,0 +1,86 @@
+[
+  {
+    "label": "A",
+    "file": "design/knob/mockups-d/control-bar-d-s01-normal-t1-mono.svg"
+  },
+  {
+    "label": "B",
+    "file": "design/knob/mockups-d/control-bar-d-s01-normal-t2-status.svg"
+  },
+  {
+    "label": "C",
+    "file": "design/knob/mockups-d/control-bar-d-s01-normal-t3-accent.svg"
+  },
+  {
+    "label": "D",
+    "file": "design/knob/mockups-d/control-bar-d-s02-high-t1-mono.svg"
+  },
+  {
+    "label": "E",
+    "file": "design/knob/mockups-d/control-bar-d-s02-high-t2-status.svg"
+  },
+  {
+    "label": "F",
+    "file": "design/knob/mockups-d/control-bar-d-s02-high-t3-accent.svg"
+  },
+  {
+    "label": "G",
+    "file": "design/knob/mockups-d/control-bar-d-s03-critical-t1-mono.svg"
+  },
+  {
+    "label": "H",
+    "file": "design/knob/mockups-d/control-bar-d-s03-critical-t2-status.svg"
+  },
+  {
+    "label": "I",
+    "file": "design/knob/mockups-d/control-bar-d-s03-critical-t3-accent.svg"
+  },
+  {
+    "label": "J",
+    "file": "design/knob/mockups-d/control-bar-d-s04-fanstop-t1-mono.svg"
+  },
+  {
+    "label": "K",
+    "file": "design/knob/mockups-d/control-bar-d-s04-fanstop-t2-status.svg"
+  },
+  {
+    "label": "L",
+    "file": "design/knob/mockups-d/control-bar-d-s04-fanstop-t3-accent.svg"
+  },
+  {
+    "label": "M",
+    "file": "design/knob/mockups-d/control-bar-d-s05-nosensor-t1-mono.svg"
+  },
+  {
+    "label": "N",
+    "file": "design/knob/mockups-d/control-bar-d-s05-nosensor-t2-status.svg"
+  },
+  {
+    "label": "O",
+    "file": "design/knob/mockups-d/control-bar-d-s05-nosensor-t3-accent.svg"
+  },
+  {
+    "label": "P",
+    "file": "design/knob/mockups-d/control-bar-d-s06-offline-t1-mono.svg"
+  },
+  {
+    "label": "Q",
+    "file": "design/knob/mockups-d/control-bar-d-s06-offline-t2-status.svg"
+  },
+  {
+    "label": "R",
+    "file": "design/knob/mockups-d/control-bar-d-s06-offline-t3-accent.svg"
+  },
+  {
+    "label": "S",
+    "file": "design/knob/mockups-d/control-bar-d-s07-waiting-t1-mono.svg"
+  },
+  {
+    "label": "T",
+    "file": "design/knob/mockups-d/control-bar-d-s07-waiting-t2-status.svg"
+  },
+  {
+    "label": "U",
+    "file": "design/knob/mockups-d/control-bar-d-s07-waiting-t3-accent.svg"
+  }
+]

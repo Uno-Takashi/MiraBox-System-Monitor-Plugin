@@ -1,0 +1,76 @@
+name: Release
+
+# Push a tag such as v0.1.0 (matching pyproject.toml, manifest.json and src/system_monitor/_version.py) to build
+# the files on Windows, macOS and Linux and publish a GitHub release with them.
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  test:
+    name: Test
+    # The same lint, tests and image check as CI, on the tagged commit: nothing is published without them.
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+
+  build:
+    name: Build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yml
+    with:
+      tag: ${{ github.ref_name }}
+
+  publish:
+    name: Publish
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # create the release
+      id-token: write       # build provenance
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-files
+          path: dist
+      - name: Every file is there and intact
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS.txt
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: |
+            dist/com.unotakashi.systemmonitor.sdPlugin.zip
+            dist/system-monitor-*.zip
+            dist/system-monitor-*.tar.gz
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" 'index($0, "## [" v "]") == 1 {found=1; next} found && /^## \[/ {exit} found' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "no CHANGELOG.md section for $version" >&2; exit 1; fi
+          cat >> notes.md <<'NOTES'
+
+          ---
+
+          | File | For |
+          |---|---|
+          | `com.unotakashi.systemmonitor.sdPlugin.zip` | the MiraBox Stream Dock plugin, Windows and macOS (unzip into Stream Dock's plugins folder with Stream Dock closed) |
+          | `system-monitor-*-windows-x86_64.zip` | the command line on Windows |
+          | `system-monitor-*-macos-arm64.tar.gz` | the command line on macOS (Apple silicon) |
+          | `system-monitor-*-linux-x86_64.tar.gz` | the command line on Linux |
+          | `SHA256SUMS.txt` | checksums |
+
+          The macOS and Linux builds are made and smoke-tested by CI (on a simulated PC and read-only on the runner)
+          but not yet tested on real hardware. Unofficial: not affiliated with MiraBox.
+          NOTES
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

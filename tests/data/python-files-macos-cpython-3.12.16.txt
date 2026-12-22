@@ -1,0 +1,50 @@
+# The files of the Python installation in CI's macOS binaries built with uv's CPython 3.12.16 (the interpreter
+# .python-version should pin for every CI leg), relative to sys.base_prefix: kind <TAB> path. Recorded from the
+# plugin and command line archives of the sibling Corsair Headset plugin's CI run 50919168678, which bundle the
+# same Python, Pillow and websocket-client parts; replace with this project's own list after its first CI build
+# (the maintenance skill says how).
+BINARY	lib/libpython3.12.dylib
+EXTENSION	lib/python3.12/lib-dynload/_bisect.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_blake2.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_bz2.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_codecs_cn.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_codecs_hk.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_codecs_iso2022.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_codecs_jp.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_codecs_kr.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_codecs_tw.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_contextvars.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_csv.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_ctypes.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_datetime.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_decimal.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_elementtree.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_heapq.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_json.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_lzma.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_md5.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_multibytecodec.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_opcode.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_pickle.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_posixsubprocess.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_queue.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_random.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_scproxy.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_sha1.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_sha2.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_sha3.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_socket.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_statistics.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/_struct.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/array.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/binascii.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/fcntl.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/grp.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/math.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/mmap.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/pyexpat.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/resource.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/select.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/termios.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/unicodedata.cpython-312-darwin.so
+EXTENSION	lib/python3.12/lib-dynload/zlib.cpython-312-darwin.so

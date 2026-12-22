@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 112" width="176" height="112">
+  <rect width="176" height="112" fill="#000000"/>
+  <text x="14" y="29" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="#ffffff">C: SSD</text>
+  <rect x="92" y="10" width="74" height="26" rx="5" fill="#ef4444"/>
+  <text x="160" y="31" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#000000"><tspan font-size="22">96</tspan><tspan font-size="12" dx="3">%</tspan></text>
+  <rect x="14" y="41" width="148" height="5" rx="2.5" fill="#10343b"/>
+  <rect x="14" y="41" width="142" height="5" rx="2.5" fill="#ef4444"/>
+  <text x="14" y="80" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="14" fill="#9fdbe6">Free</text>
+  <text x="160" y="82" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, DejaVu Sans, sans-serif" fill="#ef4444"><tspan font-size="22">81</tspan><tspan font-size="12" dx="3">GB</tspan></text>
+  <rect x="14" y="92" width="148" height="5" rx="2.5" fill="#10343b"/>
+  <rect x="14" y="92" width="6" height="5" rx="2.5" fill="#ef4444"/>
+</svg>

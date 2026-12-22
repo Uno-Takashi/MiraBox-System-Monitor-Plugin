@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <path fill="currentColor" fill-rule="evenodd" d="M14 39 H130 V95 H76 V87 H68 V95 H14 Z M22 47 V87 H60 V79 H84 V87 H122 V47 Z"/>
+  <path fill="none" stroke="currentColor" stroke-width="8" d="M24 93 V105 M40 93 V105 M56 93 V105 M88 93 V105 M104 93 V105 M120 93 V105"/>
+  <g class="accent" fill="currentColor">
+    <rect x="28" y="52" width="24" height="22" rx="2"/>
+    <rect x="60" y="52" width="24" height="22" rx="2"/>
+    <rect x="92" y="52" width="24" height="22" rx="2"/>
+  </g>
+</svg>
