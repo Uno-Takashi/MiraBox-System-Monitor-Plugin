@@ -40,7 +40,7 @@ def cli(*argv, machine=None):
 
 
 def status(*argv, scenario="1"):
-    code, out, err = cli("--simulator", scenario, "status", "--interval", "0.01", *argv)
+    code, out, err = cli("--simulator", scenario, "status", "--interval", "0.1", *argv)
     assert code == 0, err
     return out
 
@@ -113,20 +113,97 @@ def test_status_options_choose_the_volume_gpu_and_adapter():
 def test_the_interval_between_the_two_readings(monkeypatch):
     slept = []
     monkeypatch.setattr("system_monitor.library.sleep", slept.append)
-    for interval, expected in (("0.25", 0.25), ("15", 15.0)):
+    for interval, expected in (("0.1", 0.1), ("2.5", 2.5), ("10", 10.0)):
         code, _, _ = cli("--simulator", "status", "--interval", interval)
         assert code == 0 and slept[-1] == expected
     cli("--simulator", "status")
     assert slept[-1] == 1.0  # the default
 
 
-@pytest.mark.parametrize("interval", ["0", "-3", "15.5", "60", "soon", "nan"])
-def test_an_interval_outside_0_to_15_seconds_is_a_usage_error(monkeypatch, interval):
-    """0 gives no rates (two readings at once), more than 15 s restarts every rate (all N/A): refused up front."""
+@pytest.mark.parametrize("interval", ["0", "0.01", "0.09", "-3", "10.5", "15", "60", "soon", "nan"])
+def test_an_interval_outside_0_1_to_10_seconds_is_a_usage_error(monkeypatch, interval):
+    """Shorter than 0.1 s measures noise; longer than 10 s, with the passes themselves, would exceed the gap after
+    which usage and rates restart (all N/A): refused up front."""
     slept = []
     monkeypatch.setattr("system_monitor.library.sleep", slept.append)
     code, _, err = cli("--simulator", "status", "--interval", interval)
     assert code == 2 and "--interval" in err and slept == []
+
+
+class SlowClock:
+    """A clock that the sleep advances, and that every read of a slow source advances too."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def slow_machine(clock: SlowClock, sensor_seconds: float):
+    """psutil-backed CPU and network on fakes that use `clock`, and a sensor source that takes `sensor_seconds` per
+    read before failing (LibreHardwareMonitor turned on but stopped: a connect timeout on Windows)."""
+    from collections import namedtuple
+
+    from system_monitor.adapters.system import PsutilCpu, PsutilNetwork
+    from system_monitor.domain.errors import SourceOffline
+    from tests.application.fakes import make_machine
+
+    times = namedtuple("scputimes", "user system idle")
+    stat = namedtuple("snicstats", "isup duplex speed mtu flags")
+    io = namedtuple("snetio", "bytes_sent bytes_recv packets_sent packets_recv errin errout dropin dropout")
+
+    class Psutil:
+        def cpu_times(self, percpu=False):
+            return [times(clock.now * 0.3, 0.0, clock.now * 0.7)] * 4
+
+        def cpu_freq(self):
+            return None
+
+        def net_if_stats(self):
+            return {"Ethernet": stat(True, 2, 1000, 1500, "")}
+
+        def net_io_counters(self, pernic=False):
+            return {"Ethernet": io(int(clock.now * 1000), int(clock.now * 8000), 0, 0, 0, 0, 0, 0)}
+
+    class StoppedLhm:
+        def read(self):
+            clock.now += sensor_seconds
+            raise SourceOffline("LibreHardwareMonitor does not answer")
+
+    ps = Psutil()
+    return make_machine(
+        cpu=PsutilCpu(ps, use_freq=False, clock=clock),
+        network=PsutilNetwork(ps, clock),
+        sensors=lambda options: StoppedLhm(),
+    )
+
+
+def test_the_longest_interval_still_gives_usage_and_rates_with_a_slow_source(monkeypatch):
+    """Each source is read again after the interval plus the rest of both passes: with the longest interval allowed
+    and a stopped LibreHardwareMonitor costing 2 s per pass, the CPU usage and the network rates are still there."""
+    clock = SlowClock()
+    monkeypatch.setattr("system_monitor.library.sleep", lambda seconds: setattr(clock, "now", clock.now + seconds))
+    machine = slow_machine(clock, sensor_seconds=2.0)
+    code, out, _ = cli("status", "--json", "--lhm", "--interval", str(app.MAX_INTERVAL), machine=machine)
+    rows = {r["metric"]: r for r in json.loads(out)["metrics"]}
+    assert code == 0 and rows["cpu.usage"]["value"] == pytest.approx(30.0)
+    assert rows["network.down"]["value"] == pytest.approx(8000.0) and rows["network.up"]["value"] == pytest.approx(
+        1000.0
+    )
+    assert rows["sensors"]["reason"] == "OFFLINE"
+
+
+def test_why_15_seconds_was_too_long():
+    """With a 15 s interval and a 2 s pass, every source is read again more than 15 s later: usage and rates restart
+    and all show N/A. (That is what the command line accepted before.)"""
+    from system_monitor.application.ports import SensorOptions
+    from system_monitor.application.use_cases import read_all
+
+    clock = SlowClock()
+    machine = slow_machine(clock, sensor_seconds=2.0)
+    s = read_all(machine, SensorOptions(lhm=True), lambda seconds: setattr(clock, "now", clock.now + seconds), 15.0)
+    assert s.samples["cpu"].usage is None and s.samples["network"].down_rate is None
 
 
 def test_the_lhm_options_reach_the_sensor_source():
@@ -134,7 +211,7 @@ def test_the_lhm_options_reach_the_sensor_source():
     asked = []
     real = machine.sensors
     machine.sensors = lambda options: asked.append(options) or real(options)
-    code, _, _ = cli("status", "--interval", "0.01", "--lhm", "--lhm-port", "8086", machine=machine)
+    code, _, _ = cli("status", "--interval", "0.1", "--lhm", "--lhm-port", "8086", machine=machine)
     assert code == 0 and set(asked) == {SensorOptions(True, 8086)}
     asked.clear()
     cli("list", "--lhm-port", "nonsense", machine=machine)
@@ -259,7 +336,7 @@ def test_a_refused_simulator_scenario_is_a_usage_error():
 
 def test_the_environment_chooses_the_simulator(monkeypatch):
     monkeypatch.setenv(SIMULATOR_ENV, "busy")
-    code, out, _ = cli("status", "--json", "--interval", "0.01")
+    code, out, _ = cli("status", "--json", "--interval", "0.1")
     assert code == 0 and json.loads(out)["sources"]["cpu"] == "simulator (busy)"
     monkeypatch.setenv(SIMULATOR_ENV, "mutli")
     code, out, err = cli("list")
@@ -335,7 +412,7 @@ def test_the_command_line_imports_neither_pillow_nor_websocket():
 def test_as_a_subprocess():
     env = {k: v for k, v in os.environ.items() if k != SIMULATOR_ENV}
     result = subprocess.run(
-        [sys.executable, "cli.py", "--simulator", "busy", "status", "--json", "--interval", "0.01"],
+        [sys.executable, "cli.py", "--simulator", "busy", "status", "--json", "--interval", "0.1"],
         cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
     )  # fmt: skip
     assert result.returncode == 0, result.stderr

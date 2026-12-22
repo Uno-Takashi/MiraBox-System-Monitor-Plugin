@@ -142,15 +142,22 @@ def _expand_simulator(argv: list[str]) -> list[str]:
     return out
 
 
+MIN_INTERVAL = 0.1  # shorter: most CPUs have not moved a tick, usage and rates are noise
+MAX_INTERVAL = (
+    MAX_GAP - 5.0
+)  # MAX_GAP minus a margin for the passes themselves (a stopped LibreHardwareMonitor costs ~2 s)
+
+
 def interval(text: str) -> float:
-    """`--interval`: more than 0 (two readings at the same moment give no rates) and at most MAX_GAP seconds (a longer
-    gap restarts the rates, so usage and rates would all be missing)."""
+    """`--interval`: the seconds between the two readings of every source, MIN_INTERVAL to MAX_INTERVAL. Each source
+    is read again after the interval *and* the rest of both passes, and a gap longer than MAX_GAP restarts usage and
+    rates (all N/A); a very short interval measures noise."""
     try:
         seconds = float(text)
     except ValueError:
         raise argparse.ArgumentTypeError(f"not a number of seconds: {text!r}") from None
-    if not 0 < seconds <= MAX_GAP:
-        raise argparse.ArgumentTypeError(f"must be more than 0 and at most {MAX_GAP:g} seconds, not {text}")
+    if not MIN_INTERVAL <= seconds <= MAX_INTERVAL:
+        raise argparse.ArgumentTypeError(f"must be {MIN_INTERVAL:g} to {MAX_INTERVAL:g} seconds, not {text}")
     return seconds
 
 
@@ -178,7 +185,7 @@ def parser() -> argparse.ArgumentParser:
                 "--interval",
                 type=interval,
                 default=1.0,
-                help=f"seconds between the two readings (more than 0, at most {MAX_GAP:g}; default 1)",
+                help=f"seconds between the two readings ({MIN_INTERVAL:g} to {MAX_INTERVAL:g}; default 1)",
             )
     return p  # fmt: skip
 

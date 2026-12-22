@@ -203,7 +203,7 @@ $ system-monitor status --json --lhm
 
 | Command | What it does |
 |---|---|
-| `system-monitor status [--json] [--volume ID] [--gpu ID] [--adapter ID] [--interval S] [--lhm] [--lhm-port N]` | every metric with its value, or why it is missing (`--interval`: seconds between the two readings, more than 0 and at most 15; default 1) |
+| `system-monitor status [--json] [--volume ID] [--gpu ID] [--adapter ID] [--interval S] [--lhm] [--lhm-port N]` | every metric with its value, or why it is missing (`--interval`: seconds between the two readings, 0.1 to 10; default 1) |
 | `system-monitor list [--json] [--lhm] [--lhm-port N]` | the GPUs, volumes, network adapters and sensors, with the ids the settings use |
 | `system-monitor --simulator [1\|busy\|minimal] ...` | the same on a simulated PC (also `SYSTEM_MONITOR_SIMULATOR=1`; `0`, `false`, `no` or `off` mean this computer; any other value is refused) |
 | `system-monitor --version` | the version |
