@@ -194,12 +194,22 @@ def cpu_readings_are_plausible(written: str) -> None:
         raise SmokeFailure(f"no plausible CPU reading under load (usage %, busiest core %): {readings or 'none'}")
 
 
-def log_tail(log: Path, offset: int) -> str:
-    if not log.is_file():
-        return ""
-    with log.open("rb") as f:
+def _read_from(path: Path, offset: int) -> str:
+    with path.open("rb") as f:
         f.seek(offset)
         return f.read().decode("utf-8", "replace")
+
+
+def log_tail(log: Path, offset: int) -> str:
+    """What was written to `log` since it was `offset` bytes long. When the log rotated meanwhile (it is shorter now:
+    the plugin's handler renamed it to plugin.log.1 at 1 MB), the rest of the rotated file and the whole new one."""
+    if not log.is_file():
+        return ""
+    if log.stat().st_size >= offset:
+        return _read_from(log, offset)
+    rotated = log.with_name(log.name + ".1")
+    before = _read_from(rotated, offset) if rotated.is_file() else ""
+    return before + _read_from(log, 0)
 
 
 async def run_plugin(
