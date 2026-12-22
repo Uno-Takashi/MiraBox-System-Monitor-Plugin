@@ -1,9 +1,11 @@
-# Testing on macOS (plan for later)
+# Testing on macOS
 
-System Monitor has not been tried on a Mac: there is no Mac at hand, and no macOS build exists yet. The macOS
-sources in [feasibility.md](feasibility.md) come from research only. This page is the procedure for the user to
-run later, in two parts: a feasibility probe that needs no plugin (about 10 minutes, any time), and the plugin
-test once CI has built the macOS binary (about 20 minutes). Neither part needs administrator rights or `sudo`, and
+System Monitor has not been tried on a Mac: there was no Mac at hand. The macOS sources (`src/system_monitor/
+adapters/macos/`: IOKit for the GPU's usage, the SMC for temperatures and fans) were written from documentation and
+open-source readers (Stats, macmon, actop) and are unit-tested with fakes only; CI builds the macOS binary and runs
+the smoke tests against it with the simulated PC and a real read. This page is the procedure to test it later, in
+three parts: a probe that needs no plugin (about 10 minutes), the plugin's own readers from a checkout (about 5
+minutes), and the plugin in Stream Dock (about 20 minutes). Nothing needs administrator rights or `sudo`, and
 nothing is changed outside Stream Dock's plugins folder.
 
 ## What you need
@@ -24,8 +26,29 @@ Each command only reads. Write down the output (or take a screenshot) of each.
 | 4 | `df -h /System/Volumes/Data` and Finder's "Get Info" on Macintosh HD | two free-space figures (Finder's includes purgeable space) | which figure the plugin should show |
 | 5 | optional, installs a third-party tool: `brew install macmon` then `macmon pipe -s 3` (Ctrl+C to stop) | JSON lines with `temp` (CPU/GPU average) and no password prompt | SMC/HID temperatures readable without root on this macOS |
 | 6 | optional: `uv run --no-project --with macpm macpm` (Ctrl+C to stop) | CPU/GPU temperatures and, on Macs with fans, fan rpm, without `sudo` | the same from Python, through SMC |
+| 7 | `ioreg -r -d 1 -c AppleSMC \| grep "+-o"` | Apple silicon: an `AppleSMCKeysEndpoint` entry; Intel: one `AppleSMC` | which SMC service the plugin opens |
+| 8 | `ioreg -r -d 1 -w 0 -c IOAccelerator \| grep -E '"model"\|"IOClass"'` | `"model" = "Apple M..."` and an IOClass like `AGXAccelerator...`; note whether more than one accelerator is listed | the GPU's name and which entry is read |
 
-## Part 2: the plugin (once a macOS build exists)
+## Part 1b: the plugin's own readers (from a checkout, no plugin)
+
+```bash
+git clone https://github.com/Uno-Takashi/MiraBox-System-Monitor-Plugin && cd MiraBox-System-Monitor-Plugin
+uv sync
+uv run python cli.py status            # every metric, or why it is missing
+uv run python cli.py list              # the GPU, volumes, adapters and sensors
+uv run python -c "import sys; sys.path.insert(0,'src'); from system_monitor.adapters.macos.smc import Smc; s=Smc(); print(s.keys()); print(s.read())"
+```
+
+| Check | Expected |
+|---|---|
+| No password prompt anywhere | none |
+| `status`: CPU usage, memory, disk (System), network | values; the CPU clock `N/A` (not read on macOS) |
+| `status`: GPU usage | 0-100 %, rising with a video or game |
+| `status`: CPU and GPU temperature, fans | CPU about 35-55 °C idle and 70-105 °C under load (run `uv run python -c "while True: pass"` twice); GPU about 30-50 °C idle; fans 0 or about 1000-2500 rpm idle on a MacBook Pro (Mac mini / Studio about 1000-1500), none on a MacBook Air |
+| The same figures in Stats or `macmon pipe` | within about 5 °C (the plugin averages every `Tp*`/`Te*` (CPU) and `Tg*` (GPU) key) |
+| `status` after the Mac slept and woke | values again (the SMC connection is reopened) |
+
+## Part 2: the plugin in Stream Dock
 
 ### Install
 
@@ -41,16 +64,17 @@ Each command only reads. Write down the output (or take a screenshot) of each.
 
 | # | Do | Expected |
 |---|---|---|
-| 1 | Open Stream Dock's action list | a "System Monitor" group with CPU, GPU, Memory, Disk, Network and Sensors |
-| 2 | Drag "CPU" onto a key | within 2 seconds the key shows CPU usage in % and keeps updating |
-| 3 | Press the CPU key three times | it steps through usage, busiest core, clock and back; temperature shows a value or "N/A" |
-| 4 | Drag "GPU" onto a knob (N4 Pro) and play a video | the control bar shows GPU usage rising above idle |
-| 5 | Turn the GPU knob one tick at a time | GPU temperature (a value or "N/A"); there is no fan rpm, power or VRAM on Apple silicon: "N/A" |
-| 6 | Drag "Disk" onto a key, choose the system drive | used % and free space match `df -h /System/Volumes/Data` from part 1 within 1 % |
-| 7 | Drag "Network" onto a key and download a large file | download throughput rises and returns to near zero afterwards |
-| 8 | Drag "Sensors" onto a key; open its settings | the sensor list shows SMC temperatures, and fans on Macs that have them (none on a MacBook Air) |
-| 9 | Open the CPU action's settings, choose the theme "status", set the warning level to 10 % | the picture turns amber or red with a badge within 2 seconds |
-| 10 | Run `uv run --no-project --with psutil python -c "while True: pass"` in two Terminal windows, then stop them | the CPU control rises and falls back |
+| 1 | Open Stream Dock's action list | a "System Monitor" group with CPU, GPU, Memory, Disk, Network and Fans & Temperatures |
+| 2 | Drag "CPU" onto a key | within 2 seconds the key shows the CPU usage in % with a graph, and keeps updating |
+| 3 | Press the CPU key four times | usage, busiest core, clock (`N/A` on macOS), temperature (a value), and back to usage |
+| 4 | Drag "GPU" onto a knob (N4 Pro) and play a video | the control bar shows the GPU usage with its graph, rising above idle |
+| 5 | Turn the GPU knob one tick at a time to the right | memory, fan and power show `N/A` (unified memory, no GPU fan or power on Apple silicon), the temperature a value; at the last metric further ticks change nothing |
+| 6 | Press the GPU knob | the view switches from the graph to the bar; press again to switch back |
+| 7 | Drag "Disk" onto a key (Drive: System drive) | used % and free space match `df -h /System/Volumes/Data` from part 1 within 1 % |
+| 8 | Drag "Network" onto a key and download a large file | the download rate rises and returns to near zero afterwards |
+| 9 | Drag "Fans & Temperatures" onto a key; open its settings | the Sensor list shows "CPU", "GPU" and the fans (none on a MacBook Air); the LibreHardwareMonitor rows are not shown |
+| 10 | In the CPU action's settings choose the theme "White, warnings in colour" and type 10 in "Warn at" | within 2 seconds the picture turns amber or red with a badge |
+| 11 | Run `python3 -c "while True: pass"` in two Terminal windows, then stop them | the CPU control rises and falls back |
 
 ### If something goes wrong
 
@@ -63,8 +87,10 @@ Each command only reads. Write down the output (or take a screenshot) of each.
 
 - macOS version, chip, Mac model, Stream Dock version and device
 - Part 1: the output of each step
+- Part 1b: the output of `status`, `list` and the `Smc().keys()` line (which `Tp`/`Te`/`Tg` keys the chip has), and
+  whether any CPU value looked implausible
 - Part 2: for each step OK or not OK, and what you saw (a photo of the device helps)
-- `logs/plugin.log` (it holds no credentials)
+- `logs/plugin.log` (it holds no credentials); say whether it shows "stopped answering" or "did not open"
 
 ## Uninstall
 

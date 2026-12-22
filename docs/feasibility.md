@@ -119,10 +119,14 @@ All read-only, unelevated, run from WSL through the Windows host (`powershell.ex
 
 ## Verified and unverified
 
-- Verified on real hardware (this PC, unelevated): every "yes / yes" row of the per-metric table.
+- Verified on real hardware (this PC, unelevated): every "yes / yes" row of the per-metric table; later (2026-12-22,
+  phase 2) the plugin's own adapters read the same values through `tests/adapters/windows/test_windows_live.py`, and
+  the Windows plugin binary and command line were built with PyInstaller and passed their smoke tests, including a
+  real read-only pass (`scripts/exe_smoke.py`, `scripts/cli_smoke.py`).
 - Verified only by research: the macOS sources; LibreHardwareMonitor's and PawnIO's behaviour and licences; HWiNFO's
   shared-memory terms; NVML's behaviour on other NVIDIA cards.
-- Not verified: AMD and Intel GPUs (ADLX and IGCL exist; the vendor-neutral PDH and D3DKMT paths should cover usage
+- Not verified: the plugin inside MiraBox Stream Dock on the N4 Pro (actions that list both the Keypad and the Knob
+  controller have not been tried on a device; the sibling plugins used one controller per action); AMD and Intel GPUs (ADLX and IGCL exist; the vendor-neutral PDH and D3DKMT paths should cover usage
   and, where the driver fills it, temperature); a non-zero GPU fan reading; LibreHardwareMonitor on this board and
   next to Armoury Crate; HWiNFO; any macOS behaviour; anything on the Stream Dock device (no plugin exists yet).
 

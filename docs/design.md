@@ -116,4 +116,19 @@ From the repository root, with `SKILL=<the building-streamdock-integrations skil
   `sheet --size knob --columns 3 --out docs/design/control-bar-round-1-a design/knob/mockups-a` (keys: `--size key`)
 - PNG of a sheet without the resvg renderer: open `sheet.svg` in headless Chrome at the size in its root element
   and take a screenshot.
-- The device pictures will be drawn by the plugin's Pillow renderer to match the chosen mockups (later steps).
+- The plugin's icons: `design/final/` holds the chosen SVGs under the image names (`plugin`, `category`,
+  `icon-<action>`, `key-<action>`); `uv run python scripts/export_icons.py --chrome <chrome> --workdir <dir>` renders
+  them white on transparent at the manifest's sizes (144, 56, 72, 144) with headless Chrome, the same job as the
+  skill's `svg-tools.mjs export` without the optional resvg renderer.
+- The device pictures are drawn by `src/system_monitor/adapters/render/pictures.py` (Pillow, the built-in Aileron
+  font, which has the degree sign) to match the chosen mockups; `scripts/screenshots.py` regenerates
+  `docs/images/` from it.
+
+## As implemented
+
+The renderer follows the chosen mockups (knob layout B, its "value" view = layout A; key face B, its "value" view =
+key A; the three themes and the state colours above), with these small differences: a dimmed key (offline,
+missing) draws its line under the value in grey rather than `#bdbdbd`; while waiting for the first reading a key
+shows the metric's caption on that line; captions and labels shrink (down to 60 %) and are cut with an ellipsis when
+they do not fit. On a mono key a warning's badge carries the secondary value (as in the mockups), so high and
+critical look alike there; the colour themes tell them apart.
