@@ -171,7 +171,8 @@ def _cpu(m: Metric, s: CpuSample, o: Options) -> Reading:
         return Reading(usage, *v.percent(usage), sub=sub, level=usage, alert=usage)
     if m.id == "cpu.core_max":
         core = v.clamp_percent(s.core_max)
-        sub = f"avg {_pair(v.percent(usage))}" if usage is not None else ""
+        average = v.clamp_percent(s.usage)  # time-based like the busiest core: "MAX CORE 60 %, avg 83 %" would mislead
+        sub = f"avg {_pair(v.percent(average))}" if average is not None else ""
         return Reading(core, *v.percent(core), sub=sub, level=core, alert=core)
     if m.id == "cpu.clock":
         sub = _pair(v.percent(usage)) if usage is not None else ""

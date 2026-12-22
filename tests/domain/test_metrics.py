@@ -1,6 +1,7 @@
 """The metrics of each action, how each is read from its sample, the bar scale, warnings and stepping."""
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -158,8 +159,10 @@ def test_cpu_without_readings():
 
 
 def test_cpu_busiest_core():
-    assert read(M["cpu.core_max"], CPU) == Reading(53.8, "54", "%", sub="avg 65 %", level=53.8, alert=53.8)
+    # the average beside the busiest core is time-based like the core itself, whatever the CPU usage setting
+    assert read(M["cpu.core_max"], CPU) == Reading(53.8, "54", "%", sub="avg 33 %", level=53.8, alert=53.8)
     assert read(M["cpu.core_max"], CPU, Options(cpu_mode="time")).sub == "avg 33 %"
+    assert read(M["cpu.core_max"], replace(CPU, usage=None)).sub == ""
     assert read(M["cpu.core_max"], CpuSample(core_max=140.0)) == Reading(100.0, "100", "%", level=100.0, alert=100.0)
 
 
