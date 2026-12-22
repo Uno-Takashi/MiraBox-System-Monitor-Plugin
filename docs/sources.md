@@ -45,6 +45,10 @@ SMBus writes, fan curves and BIOS settings: never touched), HWiNFO shared memory
   `domain/safety.py` builds this URL and `check_lhm_request` refuses anything else (another host, path, query or
   method) before every request. No proxy (straight to this computer), timeout 1.5 s, at most 16 MiB, polled at the
   action's refresh while an action that turned it on is visible.
+- **Glitches**: a connection reset, or a timeout while the answer is read, is tried again (three attempts in
+  all): on the development PC something on the system reset 15 and stalled 1 of 80 plain loopback HTTP requests from
+  Python. A timeout while connecting is not tried again (a closed port takes about two seconds to fail on Windows).
+  Redirects are never followed.
 - **Authentication**: HTTP basic auth only when the user set credentials: `SYSTEM_MONITOR_LHM_USER` and
   `SYSTEM_MONITOR_LHM_PASSWORD` from the environment, else from `credentials.env` next to the executable (or
   `SYSTEM_MONITOR_CREDENTIALS_FILE`); read once per port and process, never logged.

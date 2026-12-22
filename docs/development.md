@@ -19,6 +19,11 @@ layouts probed on a real PC, NVML with a fake `pynvml`, the macOS bindings with 
 and LibreHardwareMonitor with a fake opener and a real HTTP server on 127.0.0.1. `tests/adapters/windows/
 test_windows_live.py` reads the real Windows APIs (read only) and runs only on Windows.
 
+On the development PC something on the system resets or stalls some loopback HTTP connections (seen with the
+standard library alone: 15 resets and 1 stall in 80 requests). The LibreHardwareMonitor client tries a reset or a
+stalled answer again, but the real-socket tests in `tests/adapters/lhm/test_http.py` can still fail there now and then
+on a stalled connect; run them again. They pass on Linux and passed in most Windows runs.
+
 ### Dev Container
 
 `.devcontainer/` sets up the same environment in a container (uv, Python, gh, Claude Code, rtk), with the host's
