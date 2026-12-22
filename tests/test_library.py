@@ -176,7 +176,7 @@ def test_open_machine_reads_the_process_environment_by_default(builders, monkeyp
 @pytest.fixture
 def sleeps(monkeypatch) -> list[float]:
     slept: list[float] = []
-    monkeypatch.setattr(library.time, "sleep", slept.append)
+    monkeypatch.setattr(library, "sleep", slept.append)
     return slept
 
 

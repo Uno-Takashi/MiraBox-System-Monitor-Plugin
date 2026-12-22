@@ -13,8 +13,8 @@ scenario nor off, the plugin logs it and does not start.
 from __future__ import annotations
 
 import argparse
-import time
 from collections.abc import Sequence
+from time import sleep  # a name of this module: tests replace it here, not in the shared time module
 
 from .adapters.streamdock.actions import action_factory
 from .adapters.streamdock.runtime.logger import Logger
@@ -48,7 +48,7 @@ def main(argv: Sequence[str] | None = None, startup_delay: float = 1.0) -> None:
         Logger.error("not starting: Stream Dock's arguments are missing (-port, -pluginUUID, -registerEvent, -info)")
         raise
     Logger.info("plugin start")
-    time.sleep(startup_delay)  # as the SDK does: give Stream Dock a moment before connecting
+    sleep(startup_delay)  # as the SDK does: give Stream Dock a moment before connecting
     try:
         plugin = build_plugin(args.port, args.pluginUUID, args.registerEvent)
     except SimulatorSetting as e:

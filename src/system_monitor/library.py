@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import os
 import sys
-import time
 from collections.abc import Mapping
+from time import sleep  # a name of this module: tests replace it here, not in the shared time module
 
 from .application.ports import Machine, SensorOptions
 from .application.use_cases import Snapshot, read_all
@@ -87,4 +87,4 @@ def snapshot(
 ) -> Snapshot:
     """Every source read twice, `interval` seconds apart (so usage and rates cover that interval)."""
     m = machine or open_machine()
-    return read_all(m, sensors or SensorOptions(), time.sleep, interval, volume, gpu, adapter)
+    return read_all(m, sensors or SensorOptions(), sleep, interval, volume, gpu, adapter)

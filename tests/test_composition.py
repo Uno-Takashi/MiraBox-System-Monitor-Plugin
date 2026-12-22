@@ -92,7 +92,7 @@ def test_main_runs_until_the_connection_closes(monkeypatch, logged):
 
     slept = []
     monkeypatch.setattr(plugin_main, "build_plugin", fake_build)
-    monkeypatch.setattr(plugin_main.time, "sleep", slept.append)
+    monkeypatch.setattr(plugin_main, "sleep", slept.append)
     plugin_main.main(ARGS)
     assert built == [(5, "u", "registerPlugin", None, True)] and slept == [1.0]  # the SDK's start-up pause
     assert logged == [("info", "plugin start"), ("info", "plugin stopped")]

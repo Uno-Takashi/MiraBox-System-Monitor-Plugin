@@ -437,7 +437,7 @@ def test_the_instance_lists(rig):
     assert disk[0]["describe"]["instanceLabel"] == "Drive"
     assert network[1] == {"instances": [{"id": "Ethernet", "name": "Ethernet", "kind": ""}], "error": None}
     assert sensors[0]["describe"] == {"action": "sensors", "platform": "simulator", "metrics": [],
-                                      "instanceLabel": "Sensor"}  # fmt: skip
+                                      "instanceLabel": "Sensor", "sensorLevels": [80.0, 90.0]}  # fmt: skip
     assert [(i["id"], i["kind"]) for i in sensors[1]["instances"]] == [
         (s, "fan" if "fan" in s else "temperature") for s in ORDERED
     ]

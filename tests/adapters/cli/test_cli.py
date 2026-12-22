@@ -112,7 +112,7 @@ def test_status_options_choose_the_volume_gpu_and_adapter():
 
 def test_the_interval_between_the_two_readings(monkeypatch):
     slept = []
-    monkeypatch.setattr("system_monitor.library.time.sleep", slept.append)
+    monkeypatch.setattr("system_monitor.library.sleep", slept.append)
     for interval, expected in (("0.25", 0.25), ("-3", 0.0)):
         code, _, _ = cli("--simulator", "status", "--interval", interval)
         assert code == 0 and slept[-1] == expected
