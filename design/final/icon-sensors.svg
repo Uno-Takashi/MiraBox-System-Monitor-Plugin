@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
+  <path fill="currentColor" fill-rule="evenodd" d="M29 15 H97 A12 12 0 0 1 109 27 V64 A17 17 0 0 0 94 81 V99 A22 22 0 0 0 90 107 H29 A12 12 0 0 1 17 95 V27 A12 12 0 0 1 29 15 Z M63 33 A28 28 0 1 0 63 89 A28 28 0 1 0 63 33 Z"/>
+  <path fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" d="M63 52 Q65 35 89 46 M72 61 Q89 63 78 87 M63 70 Q61 87 37 76 M54 61 Q37 59 48 35"/>
+  <circle cx="63" cy="61" r="10" fill="currentColor"/>
+  <path class="accent" fill="currentColor" fill-rule="evenodd" d="M100 101.5 V81 A11 11 0 0 1 122 81 V101.5 A16 16 0 1 1 100 101.5 Z M108 101 V81 A3 3 0 0 1 114 81 V101 A3 3 0 0 1 108 101 Z"/>
+</svg>

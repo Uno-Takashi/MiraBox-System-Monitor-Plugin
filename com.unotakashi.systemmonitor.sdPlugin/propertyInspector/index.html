@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>System Monitor</title>
+  <link rel="stylesheet" href="pi.css" />
+</head>
+
+<body>
+  <div class="row">
+    <label for="metric" id="metric-label">Shows</label>
+    <select id="metric" data-setting="metric" data-default="">
+      <option value="">(default)</option>
+    </select>
+    <button type="button" id="rescan" title="Read the lists again">&#x21bb;</button>
+  </div>
+  <div class="row" data-for="gpu disk network">
+    <label for="instance" id="instance-label">Source</label>
+    <select id="instance" data-setting="instance" data-default="">
+      <option value="">(default)</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="view">View</label>
+    <select id="view" data-setting="view" data-default="history">
+      <option value="history">Value and history graph</option>
+      <option value="value">Value and bar</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="theme">Theme</label>
+    <select id="theme" data-setting="theme" data-default="mono">
+      <option value="mono">White (like Stream Dock)</option>
+      <option value="status">White, warnings in colour</option>
+      <option value="accent">Cyan, warnings in colour</option>
+    </select>
+  </div>
+  <div class="row">
+    <label for="refresh">Refresh</label>
+    <select id="refresh" data-setting="refresh" data-default="1">
+      <option value="0.5">Every 0.5 s</option>
+      <option value="1">Every second</option>
+      <option value="2">Every 2 s</option>
+      <option value="5">Every 5 s</option>
+    </select>
+  </div>
+  <div class="row" data-for="cpu">
+    <label for="cpuMode">CPU usage</label>
+    <select id="cpuMode" data-setting="cpuMode" data-default="utility">
+      <option value="utility">Like Task Manager (Windows)</option>
+      <option value="time">Time-based (like macOS)</option>
+    </select>
+  </div>
+  <div class="row" data-for="network">
+    <label for="unit">Unit</label>
+    <select id="unit" data-setting="unit" data-default="bits">
+      <option value="bits">Bits per second (Mb/s)</option>
+      <option value="bytes">Bytes per second (MB/s)</option>
+    </select>
+  </div>
+  <div class="row levels" id="levels-row" hidden>
+    <label for="level-high">Warn at</label>
+    <input type="number" id="level-high" step="any" />
+    <span>critical at</span>
+    <input type="number" id="level-critical" step="any" />
+  </div>
+  <div data-for="cpu sensors" data-platform="windows">
+    <div class="row">
+      <label for="lhm">Fans &amp; temps</label>
+      <select id="lhm" data-setting="lhm" data-default="off">
+        <option value="off">Off</option>
+        <option value="on">Read LibreHardwareMonitor (127.0.0.1)</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="lhmPort">LHM port</label>
+      <input type="number" id="lhmPort" data-setting="lhmPort" data-default="8085" min="1" max="65535" />
+    </div>
+  </div>
+  <div class="help">
+    <p data-controller="Keypad">Key: press for the next metric (it starts again after the last).</p>
+    <p data-controller="Knob">Knob: turn for the next or previous metric (it stops at the first and the last);
+      press to switch between the history graph and the bar.</p>
+    <p data-for="cpu sensors" data-platform="windows">Board fans and the CPU temperature need administrator rights
+      on Windows. The plugin never asks for them: it can read them from LibreHardwareMonitor's web server if you run
+      LibreHardwareMonitor yourself (Options &gt; Remote Web Server, bound to 127.0.0.1). See the README.</p>
+    <p class="note" id="error" hidden></p>
+  </div>
+  <script src="pi.js"></script>
+</body>
+
+</html>

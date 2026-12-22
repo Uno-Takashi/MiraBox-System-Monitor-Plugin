@@ -1,0 +1,72 @@
+/* A small dark style that sits well in MiraBox Stream Dock's settings panel. */
+body {
+  margin: 0;
+  padding: 12px 14px;
+  background: transparent;
+  color: #d8d8d8;
+  font: 13px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.row label {
+  flex: 0 0 76px;
+  color: #a8a8a8;
+}
+select {
+  flex: 1;
+  min-height: 28px;
+  padding: 2px 6px;
+  color: #e8e8e8;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 3px;
+  font: inherit;
+}
+.help {
+  margin: 14px 0 0;
+  padding-left: 86px;
+  color: #9a9a9a;
+}
+.help p {
+  margin: 0 0 6px;
+}
+button {
+  flex: 0 0 30px;
+  min-height: 28px;
+  color: #e8e8e8;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover {
+  background: #474747;
+}
+input[type="number"] {
+  flex: 1;
+  min-height: 24px;
+  padding: 2px 6px;
+  color: #e8e8e8;
+  background: #3a3a3a;
+  border: 1px solid #555;
+  border-radius: 3px;
+  font: inherit;
+  width: 5em;
+}
+.levels input {
+  flex: 0 1 5em;
+}
+.levels span {
+  color: #a8a8a8;
+}
+[hidden] {
+  display: none !important;
+}
+.note {
+  color: #c9a35a;
+}

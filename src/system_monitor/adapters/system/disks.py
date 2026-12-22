@@ -88,10 +88,19 @@ class PsutilDisks:
         if self._cache is not None and now - self._cache[0] < self.cache_seconds:
             return self._cache[1]
         found: dict[str, tuple[VolumeInfo, str]] = {}
+        devices: dict[str, str] = {}  # Linux bind mounts repeat a device: keep its shortest mount point
         for p in self._ps.disk_partitions(all=False):
             volume = self._keep(p)
-            if volume is not None and volume.id not in found:
-                found[volume.id] = (volume, p.device)
+            if volume is None or volume.id in found:
+                continue
+            if self.platform == "linux":
+                other = devices.get(p.device)
+                if other is not None:
+                    if len(other) <= len(volume.id):
+                        continue
+                    del found[other]
+                devices[p.device] = volume.id
+            found[volume.id] = (volume, p.device)
         listed = sorted(found.values(), key=lambda vd: (not vd[0].system, vd[0].name.lower()))
         self._cache = (now, listed)
         return listed

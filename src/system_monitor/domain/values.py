@@ -57,7 +57,7 @@ def size(n: float | None) -> tuple[str, str]:
     if not _finite(n):
         return NONE, "GB"
     value, unit = float(n), 0
-    while value >= 999.5 and unit < len(_SIZES) - 1:
+    while value >= 1024 and unit < len(_SIZES) - 1:  # 1007 GB stays "1007 GB" rather than "0.98 TB"
         value /= 1024
         unit += 1
     return (whole(value) if unit == 0 else sig3(value)), _SIZES[unit]
