@@ -217,10 +217,10 @@ Python path):
 ```python
 from system_monitor import METRICS, SensorOptions, open_machine, read, snapshot
 
-machine = open_machine()                          # this computer (or SYSTEM_MONITOR_SIMULATOR's scenario)
-s = snapshot(machine, SensorOptions(lhm=False))   # every source read twice, one second apart
+machine = open_machine()  # this computer (or SYSTEM_MONITOR_SIMULATOR's scenario)
+s = snapshot(machine, SensorOptions(lhm=False))  # every source read twice, one second apart
 print(read(METRICS["cpu.usage"], s.samples["cpu"]))  # Reading(number=14.2, text='14', unit='%', sub='5.15 GHz', ...)
-print(s.errors)                                   # {'sensors': NoAccess(...)} without LibreHardwareMonitor
+print(s.errors)  # {'sensors': NoAccess(...)} without LibreHardwareMonitor
 ```
 
 ## Troubleshooting
