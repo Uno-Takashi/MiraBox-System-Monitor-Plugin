@@ -125,3 +125,17 @@ def test_one_reading_of_every_gateway():
     assert machine.memory.read().total > 0
     assert machine.network.read("").down_rate is not None
     assert machine.disks.read("").total
+
+
+def test_windows_says_which_adapters_are_hardware():
+    """GetIfTable2's HardwareInterface flag for psutil's adapter names: the Hyper-V and WSL switches and loopback are
+    not hardware; at least one adapter that is up is."""
+    import psutil
+
+    from system_monitor.adapters.windows.ifaces import Interfaces
+
+    interfaces = Interfaces()
+    up = [name for name, stat in psutil.net_if_stats().items() if stat.isup]
+    flags = {name: interfaces.hardware(name) for name in up}
+    assert any(flags.values()), flags
+    assert all(flag is False for name, flag in flags.items() if name.startswith(("vEthernet", "Loopback"))), flags

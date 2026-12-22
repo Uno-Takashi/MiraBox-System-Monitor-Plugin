@@ -32,17 +32,31 @@ def is_virtual_adapter(name: str) -> bool:
 
 
 class PsutilNetwork:
-    def __init__(self, ps: Any = None, clock: Callable[[], float] = time.monotonic):
+    """`hardware(name)`: the platform's answer to "is this a hardware adapter?" (Windows: GetIfTable2), True, False
+    or None (unknown: the name filter decides). Without it, only the name filter decides; it cannot know virtual
+    adapters with ordinary names (a VPN tunnel named after its peer, OpenVPN's "Ethernet 2")."""
+
+    def __init__(
+        self,
+        ps: Any = None,
+        clock: Callable[[], float] = time.monotonic,
+        hardware: Callable[[str], bool | None] | None = None,
+    ):
         if ps is None:
             import psutil as ps
         self._ps = ps
         self._clock = clock
+        self._hardware = hardware
         self._rates = RateMeter()
         self._last_names: list[str] | None = None
 
+    def _physical(self, name: str) -> bool:
+        flag = self._hardware(name) if self._hardware is not None else None
+        return flag if flag is not None else not is_virtual_adapter(name)
+
     def _up(self) -> dict[str, Any]:
         stats = self._ps.net_if_stats()
-        return {name: s for name, s in stats.items() if s.isup and not is_virtual_adapter(name)}
+        return {name: s for name, s in stats.items() if s.isup and self._physical(name)}
 
     def adapters(self) -> list[AdapterInfo]:
         return [AdapterInfo(name, name) for name in sorted(self._up(), key=str.lower)]

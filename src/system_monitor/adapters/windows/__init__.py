@@ -12,13 +12,14 @@ from ..system import PsutilDisks, PsutilMemory, PsutilNetwork
 from .cpu import WindowsCpu
 from .disks import WindowsDriveStats
 from .gpu import WindowsGpus
+from .ifaces import Interfaces
 
 SOURCES = {
     "cpu": "psutil + PDH % Processor Utility, % Processor Performance x Processor Frequency",
     "memory": "psutil",
     "gpu": "NVML (NVIDIA), DXGI/PDH/D3DKMT (others)",
     "disk": "psutil + PDH PhysicalDisk + IOCTL_STORAGE_QUERY_PROPERTY",
-    "network": "psutil",
+    "network": "psutil + GetIfTable2 (hardware adapters)",
     "sensors": "LibreHardwareMonitor (opt-in)",
 }
 
@@ -29,7 +30,7 @@ def windows_machine(sensors: SensorFactory) -> Machine:
         cpu=WindowsCpu(),
         memory=PsutilMemory(),
         disks=PsutilDisks("windows", drive_stats=WindowsDriveStats()),
-        network=PsutilNetwork(),
+        network=PsutilNetwork(hardware=Interfaces().hardware),
         gpus=WindowsGpus(),
         sensors=sensors,
         sources=dict(SOURCES),

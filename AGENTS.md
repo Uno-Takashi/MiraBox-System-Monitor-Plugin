@@ -59,8 +59,9 @@ domain  <-  application  <-  adapters  <-  composition roots
 - `adapters/`:
   - `system/` - psutil gateways for every platform (`PsutilCpu`, `PsutilMemory`, `PsutilDisks` with a
     `DriveStats`, `PsutilDriveStats`, `PsutilNetwork` with the virtual-adapter filter).
-  - `windows/` - ctypes bindings loaded lazily: `pdh` (English counter names), `d3dkmt`, `dxgi`, `storage`
-    (`IOCTL_STORAGE_QUERY_PROPERTY`), and `cpu`, `disks`, `gpu` composing them; `windows_machine(sensors)`.
+  - `windows/` - ctypes bindings loaded lazily: `pdh` (English counter names), `d3dkmt`, `dxgi` (stable
+    `dxgi:` GPU ids, matched to the current LUID), `storage` (`IOCTL_STORAGE_QUERY_PROPERTY`), `ifaces`
+    (`GetIfTable2`'s hardware flag), and `cpu`, `disks`, `gpu` composing them; `windows_machine(sensors)`.
   - `macos/` - ctypes bindings loaded lazily: `iokit`, `smc` (commands 5, 8, 9 only), `gpu`, `sensors`;
     `macos_machine()`. Not tested on a Mac.
   - `linux.py` - hwmon sensors through psutil, `linux_machine()` (the command line only).
