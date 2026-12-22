@@ -187,3 +187,55 @@ def test_nan_in_the_tree():
     """.NET writes NaN unquoted; Python's json reads it."""
     tree = LhmClient(8085, opener=Opener(Response(b'{"RawValue": NaN}'))).fetch()
     assert tree["RawValue"] != tree["RawValue"]
+
+
+class Sequence:
+    """Answers (or raises) each result in turn; records the requests."""
+
+    def __init__(self, *results: object):
+        self.results = list(results)
+        self.requests: list[urllib.request.Request] = []
+
+    def __call__(self, request: urllib.request.Request, timeout: float) -> Response:
+        self.requests.append(request)
+        result = self.results.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+
+@pytest.mark.parametrize(
+    "reset",
+    [
+        ConnectionResetError(10054, "reset"),
+        urllib.error.URLError(ConnectionResetError(10054, "reset")),
+        TimeoutError("timed out"),
+        urllib.error.URLError(TimeoutError("timed out")),
+    ],
+    ids=["reset while reading", "reset while connecting", "timeout while reading", "timeout while connecting"],
+)
+def test_a_connection_reset_or_timeout_is_tried_again(reset):
+    """Something on the development PC resets or drops some loopback connections: tried again, twice at most."""
+    opener = Sequence(reset, reset, Response(body()))
+    assert LhmClient(8085, opener=opener).fetch() == TREE
+    assert [r.full_url for r in opener.requests] == ["http://127.0.0.1:8085/data.json"] * 3
+
+
+def test_three_resets_in_a_row_mean_offline():
+    reset = ConnectionResetError(10054, "reset")
+    opener = Sequence(reset, reset, reset)
+    with pytest.raises(SourceOffline, match="does not answer"):
+        LhmClient(8085, opener=opener).fetch()
+    assert len(opener.requests) == client.ATTEMPTS == 3
+
+
+@pytest.mark.parametrize(
+    "error",
+    [urllib.error.URLError(ConnectionRefusedError(10061, "refused")), http_error(401), http_error(500)],
+    ids=["refused", "password", "server error"],
+)
+def test_other_failures_are_not_tried_again(error):
+    opener = Sequence(error, Response(body()))
+    with pytest.raises((SourceOffline, NoAccess)):
+        LhmClient(8085, opener=opener).fetch()
+    assert len(opener.requests) == 1

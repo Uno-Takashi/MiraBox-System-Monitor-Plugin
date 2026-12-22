@@ -28,6 +28,7 @@ FILE_ENV = "SYSTEM_MONITOR_CREDENTIALS_FILE"
 FILE_NAME = "credentials.env"
 TIMEOUT = 1.5  # seconds: on this computer it answers in a few milliseconds or not at all
 MAX_BYTES = 16 * 1024 * 1024
+ATTEMPTS = 3  # a connection reset or a timeout is tried again (see LhmClient._get)
 
 
 def _default_file(environ: Mapping[str, str]) -> str:
@@ -100,6 +101,21 @@ class LhmClient:
         self._credentials = credentials
         self._open = opener
 
+    def _get(self, request: urllib.request.Request) -> bytes:
+        """The answer's body. A connection reset or a timeout is tried again (up to ATTEMPTS in all): on the
+        development PC something on the system reset 15 and timed out 1 of 80 plain loopback HTTP requests from Python
+        (standard library alone), and one such glitch should not show the sensors as OFFLINE."""
+        glitches = (ConnectionResetError, TimeoutError)
+        for attempt in range(1, ATTEMPTS + 1):
+            try:
+                with self._open(request, TIMEOUT) as response:
+                    return response.read(MAX_BYTES + 1)
+            except (*glitches, urllib.error.URLError) as e:
+                transient = isinstance(e, glitches) or isinstance(getattr(e, "reason", None), glitches)
+                if not transient or isinstance(e, urllib.error.HTTPError) or attempt == ATTEMPTS:
+                    raise
+        raise AssertionError("unreachable")  # pragma: no cover
+
     def fetch(self) -> Any:
         """The sensor tree (parsed JSON). SourceOffline when LibreHardwareMonitor does not answer properly, NoAccess
         when it asks for a password that is missing or wrong."""
@@ -110,8 +126,7 @@ class LhmClient:
             request.add_header("Authorization", f"Basic {token}")
         where = f"127.0.0.1:{self.port}"
         try:
-            with self._open(request, TIMEOUT) as response:
-                body = response.read(MAX_BYTES + 1)
+            body = self._get(request)
         except urllib.error.HTTPError as e:
             if e.code == 401:
                 hint = "wrong user name or password" if self._credentials else f"set {USER_ENV} and {PASSWORD_ENV}"
