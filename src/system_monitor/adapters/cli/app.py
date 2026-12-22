@@ -13,6 +13,7 @@ value, 1 for an unexpected failure. A composition root like `library`: it wires 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sys
 from collections.abc import Callable, Sequence
@@ -24,6 +25,7 @@ from ...application.use_cases import Snapshot, instances
 from ...domain import values as v
 from ...domain.errors import MonitorError
 from ...domain.metrics import ACTION_METRICS, ACTIONS, METRICS, read, sensor_metric, sensor_reading
+from ...domain.rates import MAX_GAP
 from ...domain.safety import LHM_DEFAULT_PORT, lhm_port
 from ...domain.samples import SensorSnapshot
 from ...library import SCENARIOS, SimulatorSetting, open_machine, snapshot
@@ -140,6 +142,18 @@ def _expand_simulator(argv: list[str]) -> list[str]:
     return out
 
 
+def interval(text: str) -> float:
+    """`--interval`: more than 0 (two readings at the same moment give no rates) and at most MAX_GAP seconds (a longer
+    gap restarts the rates, so usage and rates would all be missing)."""
+    try:
+        seconds = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number of seconds: {text!r}") from None
+    if not 0 < seconds <= MAX_GAP:
+        raise argparse.ArgumentTypeError(f"must be more than 0 and at most {MAX_GAP:g} seconds, not {text}")
+    return seconds
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="system-monitor", description="CPU, GPU, memory, disk, network, fans and "
                                 "temperatures of this computer, read once (read only).")  # fmt: skip
@@ -160,7 +174,12 @@ def parser() -> argparse.ArgumentParser:
             c.add_argument("--volume", default="", help="the volume to read (default: the system volume)")
             c.add_argument("--gpu", default="", help="the GPU to read (default: the first)")
             c.add_argument("--adapter", default="", help="the network adapter (default: all physical ones)")
-            c.add_argument("--interval", type=float, default=1.0, help="seconds between the two readings")
+            c.add_argument(
+                "--interval",
+                type=interval,
+                default=1.0,
+                help=f"seconds between the two readings (more than 0, at most {MAX_GAP:g}; default 1)",
+            )
     return p  # fmt: skip
 
 
@@ -176,7 +195,8 @@ def run(
         if hasattr(out, "reconfigure"):  # a console that cannot show a character must not end the command
             out.reconfigure(errors="replace")
     err = err or sys.stderr
-    args = parser().parse_args(_expand_simulator(list(sys.argv[1:] if argv is None else argv)))
+    with contextlib.redirect_stderr(err):  # usage errors go where the caller asked for them
+        args = parser().parse_args(_expand_simulator(list(sys.argv[1:] if argv is None else argv)))
     open_ = machine_factory or (lambda scenario: open_machine(scenario))
     try:
         machine = open_(args.simulator)
@@ -189,7 +209,7 @@ def run(
             data = list_choices(machine, sensors)
             printer = _print_list
         else:
-            s = snapshot(machine, sensors, max(0.0, args.interval), args.volume, args.gpu, args.adapter)
+            s = snapshot(machine, sensors, args.interval, args.volume, args.gpu, args.adapter)
             data = {"version": VERSION, "platform": machine.platform, "sources": dict(machine.sources),
                     "metrics": status_rows(s)}  # fmt: skip
             printer = _print_status

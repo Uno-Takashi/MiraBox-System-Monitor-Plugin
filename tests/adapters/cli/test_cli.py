@@ -40,7 +40,7 @@ def cli(*argv, machine=None):
 
 
 def status(*argv, scenario="1"):
-    code, out, err = cli("--simulator", scenario, "status", "--interval", "0", *argv)
+    code, out, err = cli("--simulator", scenario, "status", "--interval", "0.01", *argv)
     assert code == 0, err
     return out
 
@@ -113,11 +113,20 @@ def test_status_options_choose_the_volume_gpu_and_adapter():
 def test_the_interval_between_the_two_readings(monkeypatch):
     slept = []
     monkeypatch.setattr("system_monitor.library.sleep", slept.append)
-    for interval, expected in (("0.25", 0.25), ("-3", 0.0)):
+    for interval, expected in (("0.25", 0.25), ("15", 15.0)):
         code, _, _ = cli("--simulator", "status", "--interval", interval)
         assert code == 0 and slept[-1] == expected
     cli("--simulator", "status")
     assert slept[-1] == 1.0  # the default
+
+
+@pytest.mark.parametrize("interval", ["0", "-3", "15.5", "60", "soon", "nan"])
+def test_an_interval_outside_0_to_15_seconds_is_a_usage_error(monkeypatch, interval):
+    """0 gives no rates (two readings at once), more than 15 s restarts every rate (all N/A): refused up front."""
+    slept = []
+    monkeypatch.setattr("system_monitor.library.sleep", slept.append)
+    code, _, err = cli("--simulator", "status", "--interval", interval)
+    assert code == 2 and "--interval" in err and slept == []
 
 
 def test_the_lhm_options_reach_the_sensor_source():
@@ -125,7 +134,7 @@ def test_the_lhm_options_reach_the_sensor_source():
     asked = []
     real = machine.sensors
     machine.sensors = lambda options: asked.append(options) or real(options)
-    code, _, _ = cli("status", "--interval", "0", "--lhm", "--lhm-port", "8086", machine=machine)
+    code, _, _ = cli("status", "--interval", "0.01", "--lhm", "--lhm-port", "8086", machine=machine)
     assert code == 0 and set(asked) == {SensorOptions(True, 8086)}
     asked.clear()
     cli("list", "--lhm-port", "nonsense", machine=machine)
@@ -250,19 +259,19 @@ def test_a_refused_simulator_scenario_is_a_usage_error():
 
 def test_the_environment_chooses_the_simulator(monkeypatch):
     monkeypatch.setenv(SIMULATOR_ENV, "busy")
-    code, out, _ = cli("status", "--json", "--interval", "0")
+    code, out, _ = cli("status", "--json", "--interval", "0.01")
     assert code == 0 and json.loads(out)["sources"]["cpu"] == "simulator (busy)"
     monkeypatch.setenv(SIMULATOR_ENV, "mutli")
     code, out, err = cli("list")
     assert code == 2 and out == "" and SIMULATOR_ENV in err and "mutli" in err
 
 
-def test_unknown_commands_and_options_are_usage_errors(capsys):
-    assert cli("frob")[0] == 2
+def test_unknown_commands_and_options_are_usage_errors():
+    code, _, err = cli("frob")
+    assert code == 2 and "invalid choice: 'frob'" in err  # on the stream the caller gave
     assert cli()[0] == 2  # a command is required
     assert cli("list", "--volume", "C:")[0] == 2  # a status option
     assert cli("--simulator", "status", "--interval", "soon")[0] == 2
-    assert "invalid choice: 'frob'" in capsys.readouterr().err
 
 
 def test_version(capsys):
@@ -326,7 +335,7 @@ def test_the_command_line_imports_neither_pillow_nor_websocket():
 def test_as_a_subprocess():
     env = {k: v for k, v in os.environ.items() if k != SIMULATOR_ENV}
     result = subprocess.run(
-        [sys.executable, "cli.py", "--simulator", "busy", "status", "--json", "--interval", "0"],
+        [sys.executable, "cli.py", "--simulator", "busy", "status", "--json", "--interval", "0.01"],
         cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
     )  # fmt: skip
     assert result.returncode == 0, result.stderr
