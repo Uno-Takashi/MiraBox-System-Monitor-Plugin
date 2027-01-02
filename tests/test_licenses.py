@@ -447,16 +447,23 @@ CPYTHON_3_14_11_BUILTINS = (  # sys.builtin_module_names of uv's CPython 3.14.11
     "_operator _signal _sre _ssl _stat _string _suggestions _symtable _sysconfig _thread _tokenize _tracemalloc "
     "_types _typing _warnings _weakref atexit builtins errno faulthandler gc itertools marshal posix pwd sys time"
 ).split()
-CPYTHON_3_12_16_WINDOWS_BUILTINS = (  # sys.builtin_module_names of uv's CPython 3.12.16 (Windows)
+CPYTHON_3_14_11_WINDOWS_BUILTINS = (  # CPython 3.14's PC/config.c: what uv's Windows build has built in
     "_abc _ast _bisect _blake2 _codecs _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw "
-    "_collections _contextvars _csv _datetime _functools _heapq _imp _io _json _locale _lsprof _md5 _multibytecodec "
-    "_opcode _operator _pickle _random _sha1 _sha2 _sha3 _signal _sre _stat _statistics _string _struct _symtable "
-    "_thread _tokenize _tracemalloc _typing _warnings _weakref _winapi _xxinterpchannels _xxsubinterpreters array "
-    "atexit audioop binascii builtins cmath errno faulthandler gc itertools marshal math mmap msvcrt nt sys time "
-    "winreg xxsubtype zlib"
+    "_collections _contextvars _csv _datetime _functools _heapq _hmac _imp _interpchannels _interpqueues "
+    "_interpreters _io _json _locale _lsprof _md5 _multibytecodec _opcode _operator _pickle _random _sha1 _sha2 "
+    "_sha3 _signal _sre _stat _statistics _string _struct _suggestions _symtable _sysconfig _thread _tokenize "
+    "_tracemalloc _types _typing _warnings _weakref _winapi array atexit binascii builtins cmath errno "
+    "faulthandler gc itertools marshal math mmap msvcrt nt sys time winreg xxsubtype zlib"
 ).split()
 # what the licence files list for Python (and the bootloader every build has)
-PYTHON_PARTS = {"Python", "HACL*", "XZ Utils (liblzma)", "bzip2", "PyInstaller bootloader and run-time"}
+PYTHON_PARTS = {
+    "Python",
+    "HACL*",
+    "XZ Utils (liblzma)",
+    "Zstandard (libzstd)",
+    "bzip2",
+    "PyInstaller bootloader and run-time",
+}
 
 
 def real_build(tmp_path: Path, listing: str) -> Path:
@@ -475,20 +482,20 @@ def test_the_real_linux_command_line_with_uvs_cpython_3_14_11(tmp_path):
     links libzstd."""
     build = real_build(tmp_path, "python-files-linux-cpython-3.14.11.txt")
     found = by_name(licenses.collect([build], windows=False, builtins=CPYTHON_3_14_11_BUILTINS))
-    assert set(found) == PYTHON_PARTS | {"libuuid (util-linux)", "Zstandard (libzstd)"}
+    assert set(found) == PYTHON_PARTS | {"libuuid (util-linux)"}
     assert "_md5" in next(iter(found["HACL*"].bundled)) and "SQLite" not in found
 
 
-def test_the_real_windows_build_of_ci_with_uvs_cpython_3_12_16(tmp_path):
+def test_the_real_windows_build_of_ci_with_uvs_cpython_3_14_11(tmp_path):
     """CI's Windows interpreter: the Python files of a CI build with it (see the list's header for where from)."""
-    build = real_build(tmp_path, "python-files-windows-cpython-3.12.16.txt")
-    found = by_name(licenses.collect([build], windows=True, builtins=CPYTHON_3_12_16_WINDOWS_BUILTINS))
+    build = real_build(tmp_path, "python-files-windows-cpython-3.14.11.txt")
+    found = by_name(licenses.collect([build], windows=True, builtins=CPYTHON_3_14_11_WINDOWS_BUILTINS))
     assert set(found) == PYTHON_PARTS
     assert "_md5" in next(iter(found["HACL*"].bundled))  # built in on Windows
 
 
-def test_the_real_macos_build_of_ci_with_uvs_cpython_3_12_16(tmp_path):
+def test_the_real_macos_build_of_ci_with_uvs_cpython_3_14_11(tmp_path):
     """CI's macOS interpreter: the Python files of a CI build with it (see the list's header for where from)."""
-    build = real_build(tmp_path, "python-files-macos-cpython-3.12.16.txt")
+    build = real_build(tmp_path, "python-files-macos-cpython-3.14.11.txt")
     found = by_name(licenses.collect([build], windows=False, builtins=("_abc", "posix", "sys")))
-    assert set(found) == PYTHON_PARTS
+    assert set(found) == PYTHON_PARTS | {"libuuid (util-linux)"}

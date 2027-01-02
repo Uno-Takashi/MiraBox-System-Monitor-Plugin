@@ -1,0 +1,26 @@
+# The files of the Python installation in CI's Windows binaries built with uv's CPython 3.14.11 (the interpreter
+# .python-version pins for every CI leg), relative to sys.base_prefix: kind <TAB> path. Recorded from the plugin and
+# command line archives of this project's CI run 53273800450: the binaries in each archive (PyInstaller's
+# CArchiveReader) that are files of that interpreter. The maintenance skill says when to refresh it.
+BINARY	DLLs/libcrypto-3-x64.dll
+BINARY	DLLs/libffi-8.dll
+BINARY	DLLs/libssl-3-x64.dll
+BINARY	python3.dll
+BINARY	python314.dll
+BINARY	vcruntime140.dll
+BINARY	vcruntime140_1.dll
+EXTENSION	DLLs/_bz2.pyd
+EXTENSION	DLLs/_ctypes.pyd
+EXTENSION	DLLs/_decimal.pyd
+EXTENSION	DLLs/_elementtree.pyd
+EXTENSION	DLLs/_hashlib.pyd
+EXTENSION	DLLs/_lzma.pyd
+EXTENSION	DLLs/_queue.pyd
+EXTENSION	DLLs/_socket.pyd
+EXTENSION	DLLs/_ssl.pyd
+EXTENSION	DLLs/_uuid.pyd
+EXTENSION	DLLs/_wmi.pyd
+EXTENSION	DLLs/_zstd.pyd
+EXTENSION	DLLs/pyexpat.pyd
+EXTENSION	DLLs/select.pyd
+EXTENSION	DLLs/unicodedata.pyd
