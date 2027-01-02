@@ -5,7 +5,7 @@ description = "MiraBox Stream Dock plugin, command line and Python library: CPU,
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "nvidia-ml-py>=12; sys_platform != 'darwin'",
     "pillow>=11",
@@ -48,7 +48,7 @@ exclude_also = [
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py314"
 src = ["src", "."]
 
 [tool.ruff.lint]

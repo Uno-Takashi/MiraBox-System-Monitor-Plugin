@@ -56,6 +56,7 @@ Refresh interval as a setting (0.5 / 1 / 2 / 5 s), 1 s by default.
 
 ### As implemented (differences from this plan)
 
+- **Python** is 3.14 since the maintenance of 2027-01-02 (this plan said 3.12).
 - **Network** has two metrics, download and upload; each shows the other direction on its second line. There is
   no "both (two rows)" metric (the chosen layout B has one value and its graph).
 - **Polling**: every source is read at the action's refresh (0.5 / 1 / 2 / 5 s, 1 s by default; the fastest of the

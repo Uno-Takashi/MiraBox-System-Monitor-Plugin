@@ -122,7 +122,7 @@ class NvmlGpus:
         with self._lock:
             try:
                 return [d.info for d in self._ensure()]
-            except (NotAvailable, SourceOffline):
+            except NotAvailable, SourceOffline:
                 return []
 
     def read(self, gpu_id: str) -> GpuSample:

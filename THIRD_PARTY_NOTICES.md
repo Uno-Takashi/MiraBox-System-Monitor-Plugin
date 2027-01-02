@@ -73,7 +73,7 @@ other versions of these components, build the binaries yourself from this reposi
 
 | Software | Licence | In | Source |
 |---|---|---|---|
-| Python 3.12 (interpreter and standard library) | Python Software Foundation License 2.0 | all | <https://www.python.org/> |
+| Python 3.14 (interpreter and standard library) | Python Software Foundation License 2.0 | all | <https://www.python.org/> |
 | PyInstaller bootloader | GPL-2.0 with the bootloader exception (the built programs may use any licence) | all | <https://github.com/pyinstaller/pyinstaller> |
 | psutil | BSD-3-Clause | all | <https://github.com/giampaolo/psutil> |
 | nvidia-ml-py (`pynvml`, the Python binding of NVML) | BSD-3-Clause | Windows and Linux | <https://pypi.org/project/nvidia-ml-py/> |
@@ -85,4 +85,4 @@ other versions of these components, build the binaries yourself from this reposi
 | websocket-client | Apache-2.0 | the plugin | <https://github.com/websocket-client/websocket-client> |
 
 The command line bundles neither Pillow nor websocket-client. The libraries linked into Python (bzip2, XZ Utils,
-HACL\*, and libuuid on Linux and macOS) are listed with their texts in THIRD_PARTY_LICENSES.txt.
+Zstandard, HACL\*, and libuuid on Linux and macOS) are listed with their texts in THIRD_PARTY_LICENSES.txt.

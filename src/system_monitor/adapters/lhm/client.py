@@ -63,7 +63,7 @@ def load_credentials(environ: Mapping[str, str] | None = None, path: str | None 
     try:
         with open(path or _default_file(env), "rb") as f:
             text = _decode(f.read())
-    except (OSError, UnicodeError):  # no file, or not text: as if there were none
+    except OSError, UnicodeError:  # no file, or not text: as if there were none
         text = ""
     for line in text.splitlines():
         key, sep, value = line.strip().partition("=")

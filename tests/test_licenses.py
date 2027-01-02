@@ -193,6 +193,10 @@ def test_python_components_follow_what_was_built_in_or_bundled(monkeypatch):
     assert "XZ Utils (liblzma)" in found and "libuuid (util-linux)" not in found and "bzip2" not in found
     found = by_name(licenses.python_components(set(), ("_uuid", "readline"), windows=False))
     assert "libuuid (util-linux)" in found and found["libedit"].version.startswith("as built into Python")
+    found = by_name(licenses.python_components({"_zstd", "_blake2"}, (), windows=False))  # new in Python 3.14
+    zstd = found["Zstandard (libzstd)"]
+    assert zstd.version[0].isdigit() and "Meta Platforms" in zstd.texts[0][1]
+    assert "HACL*" in found and "linked into Python (_blake2)" in found["HACL*"].bundled
 
     def broken():
         raise ImportError("no such module")
@@ -246,12 +250,12 @@ def owned(monkeypatch, files: dict[Path, str]) -> None:
 
 
 def windows_entries():
-    pyd = PIL_DIR / "_imaging.cp312-win_amd64.pyd"
+    pyd = PIL_DIR / "_imaging.cp314-win_amd64.pyd"
     psutil_pyd = PSUTIL_DIR / "_psutil_windows.pyd"
     return (
         {pyd: "pillow", psutil_pyd: "psutil"},
         [
-            ("python312.dll", BASE / "python312.dll", "BINARY"),
+            ("python314.dll", BASE / "python314.dll", "BINARY"),
             ("VCRUNTIME140.dll", BASE / "vcruntime140.dll", "BINARY"),
             ("libcrypto-3-x64.dll", BASE / "DLLs" / "libcrypto-3-x64.dll", "BINARY"),
             ("libffi-8.dll", BASE / "DLLs" / "libffi-8.dll", "BINARY"),
@@ -259,7 +263,7 @@ def windows_entries():
             ("_lzma.pyd", BASE / "DLLs" / "_lzma.pyd", "EXTENSION"),
             ("_bz2.pyd", BASE / "DLLs" / "_bz2.pyd", "EXTENSION"),
             ("_uuid.pyd", BASE / "DLLs" / "_uuid.pyd", "EXTENSION"),
-            ("PIL\\_imaging.cp312-win_amd64.pyd", pyd, "EXTENSION"),
+            ("PIL\\_imaging.cp314-win_amd64.pyd", pyd, "EXTENSION"),
             ("psutil\\_psutil_windows.pyd", psutil_pyd, "EXTENSION"),
         ],
     )
@@ -274,7 +278,7 @@ def test_a_windows_build(tmp_path, monkeypatch):
     found = by_name(licenses.collect([build], windows=True, builtins=("_sha2", "zlib")))
     assert {"Python", "XZ Utils (liblzma)", "bzip2", "HACL*", "pillow", "psutil", "nvidia-ml-py"} <= set(found)
     assert "libuuid (util-linux)" not in found  # Windows' _uuid uses the system's RPC library
-    assert "PIL\\_imaging.cp312-win_amd64.pyd" in found["pillow"].bundled
+    assert "PIL\\_imaging.cp314-win_amd64.pyd" in found["pillow"].bundled
     assert "psutil\\_psutil_windows.pyd" in found["psutil"].bundled
 
 
@@ -317,7 +321,7 @@ def test_a_macos_build(tmp_path, monkeypatch):
     so = PSUTIL_DIR / "_psutil_osx.abi3.so"
     owned(monkeypatch, {jpeg: "pillow", so: "psutil"})
     binaries = [
-        ("libpython3.12.dylib", BASE / "lib" / "libpython3.12.dylib", "BINARY"),
+        ("libpython3.14.dylib", BASE / "lib" / "libpython3.14.dylib", "BINARY"),
         ("PIL/.dylibs/libjpeg.62.4.0.dylib", jpeg, "BINARY"),  # covered by Pillow's licence file
         ("psutil/_psutil_osx.abi3.so", so, "EXTENSION"),
     ]
@@ -332,7 +336,7 @@ def test_a_macos_build_reports_libraries_without_a_licence(tmp_path, monkeypatch
     binaries = [
         ("psutil/.dylibs/libfoo.1.dylib", vendored, "BINARY"),  # vendored by a wheel whose licence does not cover it
         ("libssl.3.dylib", tmp_path / "usr" / "local" / "lib" / "libssl.3.dylib", "BINARY"),
-        ("_dbm.cpython-312-darwin.so", BASE / "lib" / "python3.12" / "lib-dynload" / "_dbm.so", "EXTENSION"),
+        ("_dbm.cpython-314-darwin.so", BASE / "lib" / "python3.14" / "lib-dynload" / "_dbm.so", "EXTENSION"),
     ]
     with pytest.raises(licenses.MissingLicence) as e:
         licenses.collect([write_tocs(tmp_path / "build", binaries=binaries)], windows=False)
@@ -356,8 +360,8 @@ def test_files_of_the_python_installation():
     assert part("x.dat", "DATA", licenses.norm(BASE / "share" / "x.dat"), stdlib)[0]
     assert part("Info.plist", "DATA", licenses.norm(BASE / "Resources" / "Info.plist"), stdlib) == (None, None)
     assert "_crypt extension links code" in part("_crypt.so", "EXTENSION", "", stdlib)[0]
-    assert part("_bisect.cpython-312-x86_64-linux-gnu.so", "EXTENSION", "", stdlib) == (None, "_bisect")
-    assert part("libpython3.12.so.1.0", "BINARY", "", stdlib) == (None, None)
+    assert part("_bisect.cpython-314-x86_64-linux-gnu.so", "EXTENSION", "", stdlib) == (None, "_bisect")
+    assert part("libpython3.14.so.1.0", "BINARY", "", stdlib) == (None, None)
     assert part("libsqlite3.so.0", "BINARY", "", stdlib) == (None, "_sqlite3")
     assert part("libtcl9.0.so", "BINARY", "", stdlib)[0]
 
@@ -410,7 +414,7 @@ def test_the_framework_info_plist_on_a_case_folded_path():
 
 
 def test_standard_modules_that_link_code_without_a_text_here_are_refused(tmp_path):
-    dynload = BASE / "lib" / "python3.12" / "lib-dynload"
+    dynload = BASE / "lib" / "python3.14" / "lib-dynload"
     names = (
         "_tkinter",
         "_dbm",
@@ -422,7 +426,7 @@ def test_standard_modules_that_link_code_without_a_text_here_are_refused(tmp_pat
         "xxlimited_35",
         "_xxsubinterpreters",
     )
-    binaries = [(f"{m}.so", dynload / f"{m}.cpython-312-x86_64-linux-gnu.so", "EXTENSION") for m in names]
+    binaries = [(f"{m}.so", dynload / f"{m}.cpython-314-x86_64-linux-gnu.so", "EXTENSION") for m in names]
     with pytest.raises(licenses.MissingLicence) as e:
         licenses.collect([write_tocs(tmp_path / "build", binaries=binaries)], windows=False)
     assert len(str(e.value).splitlines()) == len(names)
@@ -438,10 +442,10 @@ def test_readline_on_gnu_readline_is_refused():
 # --- the real file lists of CI's interpreters ------------------------------------------------------------------
 
 DATA = Path(__file__).parent / "data"
-CPYTHON_3_12_16_BUILTINS = (  # sys.builtin_module_names of uv's CPython 3.12.16 (Linux)
-    "_abc _ast _codecs _collections _functools _hashlib _imp _io _locale _operator _signal _sre _ssl _stat _string "
-    "_symtable _thread _tokenize _tracemalloc _typing _warnings _weakref atexit builtins errno faulthandler gc "
-    "itertools marshal posix pwd sys time"
+CPYTHON_3_14_11_BUILTINS = (  # sys.builtin_module_names of uv's CPython 3.14.11 (Linux)
+    "_abc _ast _asyncio _codecs _collections _contextvars _datetime _functools _hashlib _imp _io _locale _opcode "
+    "_operator _signal _sre _ssl _stat _string _suggestions _symtable _sysconfig _thread _tokenize _tracemalloc "
+    "_types _typing _warnings _weakref atexit builtins errno faulthandler gc itertools marshal posix pwd sys time"
 ).split()
 CPYTHON_3_12_16_WINDOWS_BUILTINS = (  # sys.builtin_module_names of uv's CPython 3.12.16 (Windows)
     "_abc _ast _bisect _blake2 _codecs _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw "
@@ -465,12 +469,13 @@ def real_build(tmp_path: Path, listing: str) -> Path:
     return write_tocs(tmp_path / "build", modules=[("json", Path(json.__file__))], binaries=binaries)
 
 
-def test_the_real_linux_command_line_with_uvs_cpython_3_12_16(tmp_path):
+def test_the_real_linux_command_line_with_uvs_cpython_3_14_11(tmp_path):
     """This project's Linux command line: the standard modules it ships as separate files in lib-dynload are all
-    Python's own; `uuid` (DXGI's adapter ids) brings `_uuid`, which links libuuid."""
-    build = real_build(tmp_path, "python-files-linux-cpython-3.12.16.txt")
-    found = by_name(licenses.collect([build], windows=False, builtins=CPYTHON_3_12_16_BUILTINS))
-    assert set(found) == PYTHON_PARTS | {"libuuid (util-linux)"}
+    Python's own; `uuid` (DXGI's adapter ids) brings `_uuid`, which links libuuid, and `zipfile` brings `_zstd`, which
+    links libzstd."""
+    build = real_build(tmp_path, "python-files-linux-cpython-3.14.11.txt")
+    found = by_name(licenses.collect([build], windows=False, builtins=CPYTHON_3_14_11_BUILTINS))
+    assert set(found) == PYTHON_PARTS | {"libuuid (util-linux)", "Zstandard (libzstd)"}
     assert "_md5" in next(iter(found["HACL*"].bundled)) and "SQLite" not in found
 
 

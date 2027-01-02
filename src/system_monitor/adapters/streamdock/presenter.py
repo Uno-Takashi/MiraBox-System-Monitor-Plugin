@@ -113,7 +113,7 @@ def picture(action: str, settings: ActionSettings, view: SourceView) -> Picture:
         return Picture(label, v.NONE, unit, "", m.caption, **common)
     try:
         reading, sensor = _reading(action, m, view.sample, settings)
-    except (AssertionError, AttributeError, KeyError, TypeError):
+    except AssertionError, AttributeError, KeyError, TypeError:
         # a view of the source this action showed a moment ago (its metric just changed): wait for the new one
         return Picture(_label(action, m, None, None, settings), v.NONE, read_unit(m, settings), "", m.caption, **common)
     label = _label(action, m, view.sample, sensor, settings)

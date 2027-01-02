@@ -24,7 +24,7 @@ class Response:
         self.amounts: list[int] = []
         self.closed = False
 
-    def __enter__(self) -> "Response":
+    def __enter__(self) -> Response:
         return self
 
     def __exit__(self, *exc: object) -> None:

@@ -1,4 +1,4 @@
-From CPython 3.12, Modules/_hacl (the HACL* code in the SHA-2 module):
+From CPython 3.14, Modules/_hacl (the HACL* code in the MD5, SHA-1, SHA-2, SHA-3, BLAKE2 and HMAC modules):
 
 MIT License
 

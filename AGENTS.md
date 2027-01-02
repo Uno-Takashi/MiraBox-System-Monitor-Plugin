@@ -103,7 +103,7 @@ domain  <-  application  <-  adapters  <-  composition roots
   Linux for the tests.
 - **Language.** Code, comments, docstrings, docs, commit messages and UI strings are in English. Write "MiraBox
   Stream Dock" in prose.
-- **Style.** Python 3.12, ruff (line length 120). Keep modules small and typed. Explicit registration (actions in
+- **Style.** Python 3.14, ruff (line length 120). Keep modules small and typed. Explicit registration (actions in
   `adapters/streamdock/actions/__init__.py`; lazily imported adapters listed in `LAZY_ADAPTERS` of both specs).
 - **Tests.** By layer (`tests/domain`, `tests/application` with `fakes.py`, `tests/adapters/*` with fake psutil,
   fake ctypes tables, fake NVML / IOKit, a local HTTP server for LibreHardwareMonitor, `tests/e2e`). Every behaviour
