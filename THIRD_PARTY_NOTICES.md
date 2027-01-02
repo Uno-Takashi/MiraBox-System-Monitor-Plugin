@@ -86,3 +86,5 @@ other versions of these components, build the binaries yourself from this reposi
 
 The command line bundles neither Pillow nor websocket-client. The libraries linked into Python (bzip2, XZ Utils,
 Zstandard, HACL\*, and libuuid on Linux and macOS) are listed with their texts in THIRD_PARTY_LICENSES.txt.
+Python's `zlib` module is built on zlib, on Windows on zlib-ng (<https://github.com/zlib-ng/zlib-ng>), under the same zlib
+licence; the text is with the software CPython incorporates.

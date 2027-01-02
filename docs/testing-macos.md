@@ -14,7 +14,7 @@ nothing is changed outside Stream Dock's plugins folder.
   (the manifest's `MinimumVersion`); the research behind the macOS sources looked at macOS 15, 26 and 27, so a
   report from an older macOS is especially useful
 - For part 2: MiraBox Stream Dock for macOS and an N4 Pro (keys alone are enough for most steps)
-- For part 1: Terminal, and either `uv` (`brew install uv`) or Python 3.14 from python.org
+- For part 1: Terminal and `uv` (`brew install uv`), which downloads the Python it needs
 
 ## Part 1: feasibility probe (no plugin)
 

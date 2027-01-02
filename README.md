@@ -214,8 +214,8 @@ simulator value. On Linux the fans and temperatures come from psutil (hwmon), wh
 
 ### As a Python library
 
-`src/system_monitor/` works on its own (it needs `psutil`, and `nvidia-ml-py` for NVIDIA GPUs; put `src` on the
-Python path):
+`src/system_monitor/` works on its own (it needs Python 3.14 or later, `psutil`, and `nvidia-ml-py` for NVIDIA GPUs;
+put `src` on the Python path):
 
 ```python
 from system_monitor import METRICS, SensorOptions, open_machine, read, snapshot
