@@ -19,7 +19,7 @@ TREE = json.loads((Path(__file__).parent / "fixtures" / "data-0.9.6.json").read_
 class FakeClient:
     """Stands in for LhmClient: records how it was made, answers `tree` (or raises it)."""
 
-    made: list["FakeClient"] = []
+    made: list[FakeClient] = []
 
     def __init__(self, port: int, credentials: tuple[str, str] | None = None):
         self.port, self.credentials = port, credentials

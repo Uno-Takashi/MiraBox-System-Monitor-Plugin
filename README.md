@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/Uno-Takashi/MiraBox-System-Monitor-Plugin)](https://github.com/Uno-Takashi/MiraBox-System-Monitor-Plugin/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Uno-Takashi/MiraBox-System-Monitor-Plugin/total)](https://github.com/Uno-Takashi/MiraBox-System-Monitor-Plugin/releases)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux%20(CLI)-informational)
-![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -214,8 +214,8 @@ simulator value. On Linux the fans and temperatures come from psutil (hwmon), wh
 
 ### As a Python library
 
-`src/system_monitor/` works on its own (it needs `psutil`, and `nvidia-ml-py` for NVIDIA GPUs; put `src` on the
-Python path):
+`src/system_monitor/` works on its own (it needs Python 3.14 or later, `psutil`, and `nvidia-ml-py` for NVIDIA GPUs;
+put `src` on the Python path):
 
 ```python
 from system_monitor import METRICS, SensorOptions, open_machine, read, snapshot

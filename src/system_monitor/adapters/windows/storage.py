@@ -144,7 +144,7 @@ class StorageQuery:
             handle = lib.CreateFileW(
                 f"\\\\.\\PhysicalDrive{index}", 0, FILE_SHARE_READ | FILE_SHARE_WRITE, None, OPEN_EXISTING, 0, None
             )
-        except (OSError, AttributeError):  # not Windows
+        except OSError, AttributeError:  # not Windows
             return DriveInfo()
         if not handle or handle == INVALID_HANDLE_VALUE:
             self._products.pop(index, None)  # the drive is gone (or another one may take its number)

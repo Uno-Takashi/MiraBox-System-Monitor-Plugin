@@ -132,7 +132,7 @@ class Dxgi:
             if self._lib is None:
                 self._lib = self._loader()
             create = self._lib.CreateDXGIFactory1
-        except (OSError, AttributeError):  # not Windows, or no DXGI 1.1
+        except OSError, AttributeError:  # not Windows, or no DXGI 1.1
             return []
         factory = c_void_p()
         if _failed(create(byref(IID_IDXGIFactory1), byref(factory))) or not factory.value:

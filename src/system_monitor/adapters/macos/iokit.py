@@ -121,7 +121,7 @@ def _task_self(system: Any) -> Callable[[], int]:
     of the same name, which actop calls through ctypes, is the fallback."""
     try:
         variable = _port_variable(system)
-    except (ValueError, TypeError, AttributeError):  # no such symbol
+    except ValueError, TypeError, AttributeError:  # no such symbol
         function = system.mach_task_self
         function.argtypes = []
         function.restype = c_uint32

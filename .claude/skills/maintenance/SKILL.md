@@ -94,17 +94,19 @@ Read [AGENTS.md](../../../AGENTS.md) first; its rules (read only, English, tests
      hidden-import changes; the specs list the lazily imported adapters (`LAZY_ADAPTERS`).
    - **websocket-client**: the MiraBox Stream Dock runtime (`adapters/streamdock/runtime`) and the end-to-end tests
      (`scripts/exe_smoke.py` against the binaries in CI). **websockets** (dev only) is the fake Stream Dock there.
-3. **Python patch version**: `.python-version` should pin the exact 3.12.x (CI's file lists in `tests/data` were
-   recorded with uv's CPython 3.12.16), so local builds and every CI leg use the same uv-managed interpreter. Move
-   it to the newest 3.12.x uv offers (`uv python list 3.12`), then run the Linux build and `scripts/licenses.py`
+3. **Python patch version**: `.python-version` should pin the exact 3.14.x (CI's file lists in `tests/data` were
+   recorded with uv's CPython 3.14.11), so local builds and every CI leg use the same uv-managed interpreter
+   (`python-preference = "only-managed"` in `pyproject.toml` keeps uv off the runners' own Pythons). Move
+   it to the newest 3.14.x uv offers (`uv python list 3.14`), then run the Linux build and `scripts/licenses.py`
    locally before merging (a new layout of the interpreter's files shows there), and refresh
    `tests/data/python-files-*.txt`: the Linux list from `build/cli/PKG-00.toc` (the header says how), the Windows
    and macOS lists from that PR's CI artifacts (`gh run download <id>`; map the files in the archives onto the
-   interpreter's files). The Windows and macOS lists first came from the sibling Corsair Headset plugin's CI with
-   the same interpreter: replace them with this project's own at the first chance.
+   interpreter's files). A standard extension module that is new in a list may link a library of its own (`_zstd`
+   did in 3.14): `scripts/licenses.py` does not notice, so check it and add it to `LINKED`.
 4. **Python itself**: when a newer stable Python has been out for three months and psutil, nvidia-ml-py, Pillow and
    PyInstaller support it, update `.python-version`, `requires-python`, ruff's `target-version`, the
-   AGENTS.md/README mentions and the CI badge text in one PR.
+   AGENTS.md/README mentions and the CI badge text in one PR, and refresh the texts in `packaging/licenses` from
+   that branch of CPython (`Doc/license.rst`, `Modules/_hacl`).
 5. Checks (fix until they all pass; fixing broken code belongs in this PR):
    ```bash
    uv run ruff check . && uv run ruff format --check .

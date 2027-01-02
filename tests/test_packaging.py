@@ -104,6 +104,15 @@ def test_the_versions_agree_in_this_repository():
     assert package.check_version(None) == VERSION == package.check_version("v" + VERSION)
 
 
+def test_every_build_uses_uvs_build_of_one_exact_python():
+    """The binaries bundle the interpreter: an exact version, and never one the computer happens to have."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    version = (ROOT / ".python-version").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"3\.\d+\.\d+", version)
+    assert project["project"]["requires-python"].startswith(f">={version.rsplit('.', 1)[0]},")
+    assert project["tool"]["uv"]["python-preference"] == "only-managed"
+
+
 def test_a_wrong_tag_fails(repo):
     assert package.check_version(f"v{VERSION}", repo) == VERSION
     with pytest.raises(SystemExit, match="does not match"):
@@ -408,12 +417,12 @@ def test_the_specs_leave_the_universal_c_runtime_out_on_windows(tmp_path, monkey
         ("API-MS-Win-CRT-Runtime-l1-1-0.dll", "C:/jdk/bin/API-MS-Win-CRT-Runtime-l1-1-0.dll", "BINARY"),
         ("x\\ucrtbase.dll", "C:/jdk/bin/ucrtbase.dll", "BINARY"),
         ("VCRUNTIME140.dll", "C:/Python/vcruntime140.dll", "BINARY"),
-        ("python312.dll", "C:/Python/python312.dll", "BINARY"),
+        ("python314.dll", "C:/Python/python314.dll", "BINARY"),
         ("psutil\\_psutil_windows.pyd", "C:/site-packages/psutil/_psutil_windows.pyd", "EXTENSION"),
     ]
     tree = stub_tree(tmp_path)
     kept = [b[0] for b in run_spec(name, "win32", monkeypatch, tree, found)["binaries"]]
-    assert kept == ["VCRUNTIME140.dll", "python312.dll", "psutil\\_psutil_windows.pyd"]
+    assert kept == ["VCRUNTIME140.dll", "python314.dll", "psutil\\_psutil_windows.pyd"]
     assert len(run_spec(name, "darwin", monkeypatch, tree, found)["binaries"]) == len(found)  # Windows only
 
 
@@ -430,7 +439,7 @@ def test_the_lazy_modules_come_from_the_source_tree(tmp_path):
     (adapters / "simulator" / "scenarios" / "__init__.py").touch()
     (adapters / "simulator" / "scenarios" / "busy.py").touch()
     (adapters / "simulator" / "__pycache__").mkdir()
-    (adapters / "simulator" / "__pycache__" / "x.cpython-312.pyc").touch()
+    (adapters / "simulator" / "__pycache__" / "x.cpython-314.pyc").touch()
     (adapters / "simulator" / "data").mkdir()  # not a package: nothing to import
     (adapters / "simulator" / "data" / "helper.py").touch()
     (adapters / "simulator" / "notes.txt").touch()

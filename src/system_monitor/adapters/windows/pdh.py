@@ -142,7 +142,7 @@ class CounterSet:
             status = lib.PdhOpenQueryW(None, 0, byref(query))
             if status != ERROR_SUCCESS:
                 raise PdhError("PdhOpenQueryW", status)
-        except (OSError, AttributeError):  # no pdh.dll (not Windows) or the query refused
+        except OSError, AttributeError:  # no pdh.dll (not Windows) or the query refused
             self._failed_at = now
             return False
         self._query, self._failed_at, self._collections = query, None, 0

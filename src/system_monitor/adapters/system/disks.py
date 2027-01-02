@@ -207,7 +207,7 @@ class PsutilDriveStats:
         yield device.rsplit("/", 1)[-1]
         try:  # only when the partition's own name did not match
             yield self._resolve(device).rsplit("/", 1)[-1]
-        except (OSError, ValueError):  # not a path on this system
+        except OSError, ValueError:  # not a path on this system
             pass
 
     def _match(self, counters: dict[str, Any], device: str) -> tuple[str, list[Any]]:

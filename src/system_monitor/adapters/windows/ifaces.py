@@ -101,7 +101,7 @@ class Interfaces:
             table = c_void_p()
             if lib.GetIfTable2(byref(table)) != NO_ERROR or not table.value:
                 return {}
-        except (OSError, AttributeError):  # not Windows
+        except OSError, AttributeError:  # not Windows
             return {}
         flags: dict[str, bool] = {}
         try:

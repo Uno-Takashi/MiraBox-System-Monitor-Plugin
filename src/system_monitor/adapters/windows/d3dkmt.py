@@ -125,7 +125,7 @@ class D3dkmt:
             lib = self._lib
             enum, close = lib.D3DKMTEnumAdapters2, lib.D3DKMTCloseAdapter
             query = lib.D3DKMTQueryAdapterInfo
-        except (OSError, AttributeError):  # not Windows, or a Windows older than WDDM 2
+        except OSError, AttributeError:  # not Windows, or a Windows older than WDDM 2
             return {}
         listing = D3DKMT_ENUMADAPTERS2(0, None)
         if enum(byref(listing)) != STATUS_SUCCESS or not listing.NumAdapters:
