@@ -104,6 +104,15 @@ def test_the_versions_agree_in_this_repository():
     assert package.check_version(None) == VERSION == package.check_version("v" + VERSION)
 
 
+def test_every_build_uses_uvs_build_of_one_exact_python():
+    """The binaries bundle the interpreter: an exact version, and never one the computer happens to have."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    version = (ROOT / ".python-version").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"3\.\d+\.\d+", version)
+    assert project["project"]["requires-python"].startswith(f">={version.rsplit('.', 1)[0]},")
+    assert project["tool"]["uv"]["python-preference"] == "only-managed"
+
+
 def test_a_wrong_tag_fails(repo):
     assert package.check_version(f"v{VERSION}", repo) == VERSION
     with pytest.raises(SystemExit, match="does not match"):

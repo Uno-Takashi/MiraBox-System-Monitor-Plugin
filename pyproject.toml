@@ -25,6 +25,9 @@ dev = [
 [tool.uv]
 # Do not resolve versions published less than a day ago (a delay against hijacked releases).
 exclude-newer = "1 day"
+# Always uv's own build of .python-version, never one found on the computer (a GitHub runner has others): the binaries
+# bundle the interpreter, and packaging/licenses and tests/data describe uv's build.
+python-preference = "only-managed"
 package = false
 
 [tool.pytest.ini_options]
